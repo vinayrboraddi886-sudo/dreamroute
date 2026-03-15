@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Book Your Journey — DreamRoute</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <style>
+    .booking-layout { display:grid; grid-template-columns:1fr 340px; gap:2rem; }
+    .booking-card { background:white; border-radius:var(--radius); padding:2.5rem; box-shadow:var(--shadow); }
+    .booking-card h2 { font-size:1.75rem; margin-bottom:.25rem; }
+    .booking-card p { color:var(--text-muted); margin-bottom:2rem; font-size:.9rem; }
+    .step-bar { display:flex; gap:.5rem; margin-bottom:2rem; }
+    .step { flex:1; height:4px; background:#f0ece4; border-radius:2px; transition:background .4s; }
+    .step.done { background:var(--gold); }
+    .aside-card { background:white; border-radius:var(--radius); padding:1.75rem; box-shadow:var(--shadow); margin-bottom:1rem; }
+    .aside-card h4 { font-size:1.1rem; margin-bottom:1rem; }
+    .perk-list { list-style:none; }
+    .perk-list li { padding:.45rem 0; font-size:.88rem; color:var(--text-muted); border-bottom:1px solid #f5f2ec; }
+    .perk-list li:last-child { border:none; }
+    .perk-list li::before { content:"✓ "; color:var(--gold-dark); font-weight:700; }
+    .price-summary { background:#faf7f2; border-radius:12px; padding:1.25rem; margin-top:1.25rem; }
+    .price-row { display:flex; justify-content:space-between; font-size:.88rem; padding:.3rem 0; color:var(--text-muted); }
+    .price-row.total { font-weight:700; color:var(--dark); font-size:1rem; border-top:1px solid var(--border); margin-top:.5rem; padding-top:.75rem; }
+    .success-box { text-align:center; padding:3rem 2rem; display:none; }
+    .success-icon { font-size:4rem; margin-bottom:1rem; }
+    .success-box h2 { font-size:2rem; margin-bottom:.75rem; }
+    .success-box p { color:var(--text-muted); margin-bottom:1.5rem; }
+    @media(max-width:900px){ .booking-layout{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body>
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="../index.html" class="nav-logo">DreamRoute</a>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="destinations.html">Destinations</a></li>
+      <li><a href="packages.html">Packages</a></li>
+      <li><a href="ai-planner.html">AI Planner</a></li>
+      <li><a href="booking.html" class="active">Book Now</a></li>
+      <li><a href="reviews.html">Reviews</a></li>
+    </ul>
+    <div class="nav-actions"><a href="booking.html" class="btn btn-gold">Book Now</a></div>
+    <button class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <div class="page-hero-bg" style="background-image:url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1600&q=80')"></div>
+  <div class="page-hero-overlay"></div>
+  <div class="page-hero-content">
+    <p class="section-tag">Reserve Your Spot</p>
+    <h1>Book Your Journey</h1>
+    <p>Secure your dream getaway in minutes</p>
+  </div>
+</div>
+
+<section class="section" style="background:#faf7f2">
+  <div class="container">
+    <div class="booking-layout">
+      <!-- FORM -->
+      <div class="booking-card">
+        <div class="step-bar">
+          <div class="step done" id="s1"></div>
+          <div class="step" id="s2"></div>
+          <div class="step" id="s3"></div>
+        </div>
+        <h2>Your Travel Details</h2>
+        <p>Fill in the details below and our team will confirm your booking within 2 hours.</p>
+
+        <div id="bookingForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Full Name *</label>
+              <input class="form-input" type="text" id="bkName" placeholder="Your full name" oninput="updatePreview()" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Address *</label>
+              <input class="form-input" type="email" id="bkEmail" placeholder="your@email.com" required/>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Phone Number *</label>
+              <input class="form-input" type="tel" id="bkPhone" placeholder="+1 234 567 8900" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Destination *</label>
+              <select class="form-input" id="bkDest" onchange="updatePreview()" required>
+                <option value="">Select Destination</option>
+                <option>Bali, Indonesia</option>
+                <option>Santorini, Greece</option>
+                <option>Kyoto, Japan</option>
+                <option>Patagonia, Argentina</option>
+                <option>Maldives</option>
+                <option>Machu Picchu, Peru</option>
+                <option>Kenya Safari</option>
+                <option>Amalfi Coast, Italy</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Travel Date *</label>
+              <input class="form-input" type="date" id="bkDate" oninput="updatePreview()" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Number of Travelers *</label>
+              <input class="form-input" type="number" id="bkTrav" min="1" max="50" placeholder="e.g. 2" oninput="updatePreview()" required/>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Budget per Person</label>
+              <select class="form-input" id="bkBudget">
+                <option>Under ₹1,000</option>
+                <option>₹1,000 – ₹3,000</option>
+                <option>₹3,000 – ₹7,000</option>
+                <option>$7,000+</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tour Package</label>
+              <select class="form-input" id="bkPkg">
+                <option>Standard Package</option>
+                <option>Premium Package</option>
+                <option>Luxury Package</option>
+                <option>Adventure Package</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Special Requests</label>
+            <textarea class="form-input" id="bkNotes" rows="3" placeholder="Dietary requirements, accessibility needs, special occasions..."></textarea>
+          </div>
+          <button class="btn btn-primary btn-full" id="confirmBtn" onclick="submitBooking()" style="margin-top:.5rem;padding:1rem">Confirm Booking →</button>
+        </div>
+
+        <div class="success-box" id="successBox">
+          <div class="success-icon">🎉</div>
+          <h2>Booking Confirmed!</h2>
+          <p id="successMsg">We'll contact you within 2 hours with full itinerary details.</p>
+
+          <!-- ✅ FIXED: All navigation options shown after booking -->
+          <div style="display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center;margin-top:1.5rem">
+            <button onclick="bookAnother()" class="btn btn-primary" style="display:flex;align-items:center;gap:.4rem">
+              📋 Book Another Trip
+            </button>
+            <a href="user-dashboard.html" class="btn btn-primary" style="display:flex;align-items:center;gap:.4rem;text-decoration:none">
+              👤 My Dashboard
+            </a>
+            <a href="destinations.html" class="btn" style="display:flex;align-items:center;gap:.4rem;text-decoration:none;background:#f0ece4;color:var(--dark);border:1.5px solid var(--border);padding:.75rem 1.25rem;border-radius:50px;font-weight:600;font-size:.9rem">
+              🌍 Explore Destinations
+            </a>
+            <a href="reviews.html" class="btn" style="display:flex;align-items:center;gap:.4rem;text-decoration:none;background:#f0ece4;color:var(--dark);border:1.5px solid var(--border);padding:.75rem 1.25rem;border-radius:50px;font-weight:600;font-size:.9rem">
+              ⭐ Write a Review
+            </a>
+            <a href="packages.html" class="btn" style="display:flex;align-items:center;gap:.4rem;text-decoration:none;background:#f0ece4;color:var(--dark);border:1.5px solid var(--border);padding:.75rem 1.25rem;border-radius:50px;font-weight:600;font-size:.9rem">
+              📦 View Packages
+            </a>
+            <a href="../index.html" class="btn" style="display:flex;align-items:center;gap:.4rem;text-decoration:none;background:#f0ece4;color:var(--dark);border:1.5px solid var(--border);padding:.75rem 1.25rem;border-radius:50px;font-weight:600;font-size:.9rem">
+              🏠 Home
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- ASIDE -->
+      <div>
+        <div class="aside-card">
+          <h4>Booking Summary</h4>
+          <div id="summaryContent" style="color:var(--text-muted);font-size:.9rem">
+            <p>Fill in the form to see your booking summary here.</p>
+          </div>
+          <div class="price-summary" id="priceSummary" style="display:none">
+            <div class="price-row"><span>Base price</span><span id="pBase">—</span></div>
+            <div class="price-row"><span>Travelers</span><span id="pTrav">—</span></div>
+            <div class="price-row"><span>Taxes & fees</span><span id="pTax">—</span></div>
+            <div class="price-row total"><span>Total Estimate</span><span id="pTotal">—</span></div>
+          </div>
+        </div>
+        <div class="aside-card">
+          <h4>Why Book With Us?</h4>
+          <ul class="perk-list">
+            <li>Best price guarantee</li>
+            <li>Free cancellation (48 hrs)</li>
+            <li>24/7 concierge support</li>
+            <li>Travel insurance included</li>
+            <li>AI-personalized itinerary</li>
+            <li>Verified local guides</li>
+          </ul>
+        </div>
+        <div class="aside-card">
+          <h4>Need Help?</h4>
+          <p style="font-size:.88rem;color:var(--text-muted);margin-bottom:.75rem">Our travel experts are available 24/7.</p>
+          <p style="font-size:.88rem;margin:.3rem 0">📞 +1 (800) Dream-1</p>
+          <p style="font-size:.88rem;margin:.3rem 0">📧 <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="7b131e1717143b1f091e1a1609140e0f1e55181416">[email&#160;protected]</a></p>
+          <p style="font-size:.88rem;margin:.3rem 0">💬 Live Chat (bottom right)</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="toast" class="toast"></div>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logo">DreamRoute</div>
+        <p>AI-powered travel for the curious soul.</p>
+      </div>
+      <div class="footer-col">
+        <h5>Explore</h5>
+        <a href="destinations.html">Destinations</a>
+        <a href="packages.html">Packages</a>
+      </div>
+    </div>
+    <div class="footer-bottom"><p>© 2026 DreamRoute</p></div>
+  </div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="../js/shared.js"></script>
+<script src="../js/api.js"></script>
+<script>
+
+  // ── Set default date (30 days from today) ──
+  document.addEventListener('DOMContentLoaded', () => {
+    const d = new Date();
+    d.setDate(d.getDate() + 30);
+    document.getElementById('bkDate').min   = new Date().toISOString().split('T')[0];
+    document.getElementById('bkDate').value = d.toISOString().split('T')[0];
+  });
+
+  // ── Base prices (exactly same as your original) ──
+  const basePrices = {
+    'Bali, Indonesia':       899,
+    'Santorini, Greece':    1299,
+    'Kyoto, Japan':         1499,
+    'Patagonia, Argentina': 2199,
+    'Maldives':             2899,
+    'Machu Picchu, Peru':   1799,
+    'Kenya Safari':         3499,
+    'Amalfi Coast, Italy':  1599
+  };
+
+  // ── Update sidebar summary (exactly same as your original) ──
+  function updatePreview() {
+    document.getElementById('s1').classList.add('done');
+    const dest = document.getElementById('bkDest').value;
+    const trav = parseInt(document.getElementById('bkTrav').value) || 0;
+    const date = document.getElementById('bkDate').value;
+    const name = document.getElementById('bkName').value;
+    if (dest && trav > 0) {
+      document.getElementById('s2').classList.add('done');
+      const base     = basePrices[dest] || 1500;
+      const subtotal = base * trav;
+      const tax      = Math.round(subtotal * 0.12);
+      const total    = subtotal + tax;
+      document.getElementById('summaryContent').innerHTML = `
+        <p><strong>Destination:</strong> ${dest}</p>
+        <p style="margin:.4rem 0"><strong>Date:</strong> ${date || 'Not set'}</p>
+        <p style="margin:.4rem 0"><strong>Travelers:</strong> ${trav}</p>
+        ${name ? `<p style="margin:.4rem 0"><strong>Name:</strong> ${name}</p>` : ''}
+      `;
+      document.getElementById('priceSummary').style.display = 'block';
+      document.getElementById('pBase').textContent  = `$${base.toLocaleString()} × ${trav}`;
+      document.getElementById('pTrav').textContent  = `$${subtotal.toLocaleString()}`;
+      document.getElementById('pTax').textContent   = `$${tax.toLocaleString()}`;
+      document.getElementById('pTotal').textContent = `$${total.toLocaleString()}`;
+    }
+  }
+
+  // ══════════════════════════════════════════════
+  //  submitBooking — FIXED to save to Django+MySQL
+  // ══════════════════════════════════════════════
+  async function submitBooking() {
+
+    // Read all form values using correct field IDs
+    const full_name   = document.getElementById('bkName').value.trim();
+    const email       = document.getElementById('bkEmail').value.trim();
+    const phone       = document.getElementById('bkPhone').value.trim();
+    const destination = document.getElementById('bkDest').value;
+    const travel_date = document.getElementById('bkDate').value;
+    const people      = document.getElementById('bkTrav').value;
+    const budget      = document.getElementById('bkBudget').value;
+    const pkg         = document.getElementById('bkPkg').value;
+    const notes       = document.getElementById('bkNotes').value;
+
+    // Validate — same message as your original
+    if (!full_name || !email || !phone || !destination || !travel_date || !people) {
+      showToast('Please fill in all required fields');
+      return;
+    }
+
+    // Show loading on button
+    const btn = document.getElementById('confirmBtn');
+    btn.textContent = '⏳ Confirming...';
+    btn.disabled    = true;
+
+    try {
+      // Send to Django database
+      const result = await apiSubmitBooking({
+        full_name        : full_name,
+        email            : email,
+        phone            : phone,
+        destination      : destination,
+        travel_date      : travel_date,
+        people           : parseInt(people) || 1,
+        budget_inr       : 0,
+        special_requests : `Package: ${pkg} | Budget: ${budget} | Notes: ${notes}`
+      });
+
+      // Reset button
+      btn.textContent = 'Confirm Booking →';
+      btn.disabled    = false;
+
+      if (result.success) {
+        // Hide form, show success box — same as your original
+        document.getElementById('bookingForm').style.display = 'none';
+        document.getElementById('successBox').style.display  = 'block';
+        document.getElementById('successMsg').textContent    =
+          `Booking #${result.data.booking_id} confirmed for ${destination}! ` +
+          `We'll contact you at ${email} within 2 hours.`;
+        document.getElementById('s3').classList.add('done');
+
+      } else {
+        showToast('❌ ' + (result.error || 'Booking failed. Try again!'));
+      }
+
+    } catch (err) {
+      btn.textContent = 'Confirm Booking →';
+      btn.disabled    = false;
+      showToast('❌ Cannot connect to server. Make sure Django is running!');
+      console.error(err);
+    }
+  }
+
+  // ── showToast (same as your original shared.js style) ──
+  function showToast(msg) {
+
+    const t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.style.display = 'block';
+    t.style.opacity = '1';
+    setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.style.display='none', 400); }, 3200);
+  }
+
+  // ✅ Book Another Trip — resets form and hides success box
+  function bookAnother() {
+    document.getElementById('successBox').style.display = 'none';
+    document.getElementById('bookingForm').style.display = 'block';
+    // Reset all fields
+    ['bkName','bkEmail','bkPhone','bkDest','bkDate','bkTrav','bkBudget','bkPkg','bkNotes'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    // Reset step indicators
+    ['s1','s2','s3'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('done');
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+</script>
+</body>
+</html>

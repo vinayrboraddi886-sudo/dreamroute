@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DreamRoute — Luxury AI Travel</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* ── HERO ── */
+    .hero { position:relative; height:100vh; min-height:640px; display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; }
+    .hero-slide { position:absolute; inset:0; background-size:cover; background-position:center; opacity:0; transition:opacity 1.5s ease; animation:kenburns 14s infinite alternate; }
+    .hero-slide.active { opacity:1; }
+    @keyframes kenburns { from{transform:scale(1)} to{transform:scale(1.07)} }
+    .hero-overlay { position:absolute; inset:0; background:linear-gradient(to bottom, rgba(10,7,4,.15) 0%, rgba(10,7,4,.55) 50%, rgba(10,7,4,.88) 100%); }
+    .hero-content { position:relative; z-index:2; text-align:center; color:white; animation:fadeUp .9s ease; }
+    .hero-tag { font-size:.72rem; letter-spacing:.24em; text-transform:uppercase; color:var(--gold); margin-bottom:1.25rem; font-weight:500; }
+    .hero-title { font-size:clamp(3rem,7vw,6.5rem); line-height:1.04; margin-bottom:1rem; text-shadow:0 4px 30px rgba(0,0,0,.35); }
+    .hero-title em { color:var(--gold-light); font-style:italic; }
+    .hero-sub { font-size:1rem; color:rgba(255,255,255,.72); max-width:460px; margin:0 auto 2.25rem; line-height:1.7; }
+    .hero-cta { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; }
+    /* SEARCH */
+    .hero-search { position:absolute; bottom:7rem; left:50%; transform:translateX(-50%); width:min(880px,94vw); z-index:3; animation:fadeUp 1s .3s ease both; }
+    .search-bar { background:white; border-radius:80px; display:flex; align-items:center; box-shadow:0 20px 60px rgba(0,0,0,.3); overflow:hidden; padding:.4rem .4rem .4rem 1.5rem; }
+    .s-field { display:flex; align-items:center; gap:.5rem; flex:1; padding:.4rem; }
+    .s-icon { font-size:1rem; flex-shrink:0; }
+    .s-field input { border:none; outline:none; font-family:'DM Sans',sans-serif; font-size:.9rem; color:var(--text); width:100%; background:transparent; }
+    .s-field input::placeholder { color:#bbb; }
+    .s-divider { width:1px; height:28px; background:#eee; flex-shrink:0; }
+    .btn-search { background:var(--gold); color:var(--dark); border:none; padding:.85rem 2rem; border-radius:60px; font-family:'DM Sans',sans-serif; font-weight:600; cursor:pointer; transition:var(--transition); white-space:nowrap; flex-shrink:0; font-size:.9rem; }
+    .btn-search:hover { background:var(--gold-dark); color:white; }
+    /* STATS */
+    .hero-stats { position:absolute; bottom:1.5rem; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:2rem; color:rgba(255,255,255,.65); font-size:.82rem; z-index:2; }
+    .hero-stats strong { display:block; font-size:1.5rem; font-family:'Cormorant Garamond',serif; color:var(--gold); }
+    .stat-div { width:1px; height:36px; background:rgba(255,255,255,.18); }
+    .slide-dots { position:absolute; right:2rem; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:.5rem; z-index:3; }
+    .dot { width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,.3); cursor:pointer; transition:var(--transition); }
+    .dot.active { background:var(--gold); height:18px; border-radius:3px; }
+    /* FEATURES */
+    .features-row { display:grid; grid-template-columns:repeat(4,1fr); gap:1.5rem; }
+    .feature-card { background:white; border-radius:var(--radius); padding:2rem 1.5rem; text-align:center; box-shadow:var(--shadow); transition:var(--transition); }
+    .feature-card:hover { transform:translateY(-5px); }
+    .feature-icon { font-size:2.2rem; margin-bottom:1rem; }
+    .feature-card h3 { font-size:1.1rem; margin-bottom:.5rem; }
+    .feature-card p { font-size:.85rem; color:var(--text-muted); line-height:1.6; }
+
+    /* ── DESTINATION CARDS — matches destinations.html style ── */
+    .dest-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1.25rem; }
+    .dest-main-card { position:relative; border-radius:20px; overflow:hidden; cursor:pointer; }
+    .dest-main-card.tall { grid-row:span 2; }
+    .dest-main-card img { width:100%; height:100%; object-fit:cover; transition:transform .7s cubic-bezier(.4,0,.2,1); display:block; }
+    .dest-main-card:hover img { transform:scale(1.06); }
+    .dest-main-card .card-h { height:280px; }
+    .dest-main-card.tall .card-h { height:100%; min-height:580px; }
+    .dest-card-overlay { position:absolute; inset:0; background:linear-gradient(to top,rgba(10,7,3,.88) 0%,rgba(10,7,3,.2) 55%,transparent 100%); transition:all .3s; }
+    .dest-main-card:hover .dest-card-overlay { background:linear-gradient(to top,rgba(10,7,3,.92) 0%,rgba(10,7,3,.3) 60%,transparent 100%); }
+    .dest-card-content { position:absolute; bottom:0; left:0; right:0; padding:1.75rem; color:white; }
+    .dest-flag { font-size:1.8rem; display:block; margin-bottom:.35rem; }
+    .dest-card-name { font-family:'Cormorant Garamond',serif; font-size:1.9rem; line-height:1.1; margin-bottom:.3rem; }
+    .dest-main-card.tall .dest-card-name { font-size:2.6rem; }
+    .dest-card-tagline { font-size:.82rem; color:rgba(255,255,255,.62); line-height:1.55; margin-bottom:.75rem; max-width:280px; }
+    .dest-card-meta { display:flex; gap:.5rem; flex-wrap:wrap; }
+    .dest-meta-pill { background:rgba(201,169,110,.2); border:1px solid rgba(201,169,110,.3); color:#e8d5a8; font-size:.7rem; padding:.25rem .7rem; border-radius:20px; font-weight:500; }
+    .dest-explore-btn { position:absolute; top:1rem; right:1rem; background:rgba(201,169,110,.9); color:#1a1209; border:none; padding:.45rem 1rem; border-radius:30px; font-family:'DM Sans',sans-serif; font-size:.78rem; font-weight:700; cursor:pointer; opacity:0; transition:all .3s; }
+    .dest-main-card:hover .dest-explore-btn { opacity:1; transform:translateY(0); }
+
+    /* CTA BANNER */
+    .cta-banner { background:linear-gradient(135deg,var(--dark) 0%,#2a1a08 100%); padding:5rem 0; text-align:center; position:relative; overflow:hidden; }
+    .cta-banner::before { content:''; position:absolute; top:-100px; right:-100px; width:400px; height:400px; background:radial-gradient(circle,rgba(201,169,110,.12),transparent 70%); pointer-events:none; }
+    .cta-banner h2 { color:var(--cream); font-size:clamp(2rem,4vw,3rem); margin-bottom:1rem; }
+    .cta-banner p { color:rgba(255,255,255,.55); margin-bottom:2rem; }
+
+    @media(max-width:1024px){ .features-row{grid-template-columns:repeat(2,1fr);} .dest-grid{grid-template-columns:repeat(2,1fr);} .dest-main-card.tall{grid-row:span 1;} .dest-main-card.tall .card-h{min-height:280px;} }
+    @media(max-width:640px){ .features-row{grid-template-columns:1fr;} .dest-grid{grid-template-columns:1fr;} .hero-search{bottom:3rem;} .search-bar{flex-direction:column;border-radius:20px;padding:1rem;} .s-divider{width:100%;height:1px;} .s-field{width:100%;} .btn-search{width:100%;border-radius:10px;} .hero-stats{display:none;} }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">DreamRoute</a>
+    <ul class="nav-links">
+      <li><a href="index.html" class="active">Home</a></li>
+      <li><a href="pages/destinations.html">Destinations</a></li>
+      <li><a href="pages/packages.html">Packages</a></li>
+      <li><a href="pages/ai-planner.html">AI Planner</a></li>
+      <li><a href="pages/booking.html">Book Now</a></li>
+      <li><a href="pages/reviews.html">Reviews</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="pages/login.html" class="btn btn-ghost" style="color:white;border-color:rgba(255,255,255,.3)">Sign In</a>
+      <a href="pages/booking.html" class="btn btn-gold">Book Now</a>
+    </div>
+    <button class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-slide active" style="background-image:url('https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=1800&q=85')"></div>
+  <div class="hero-slide" style="background-image:url('https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1800&q=85')"></div>
+  <div class="hero-slide" style="background-image:url('https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=1800&q=85')"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <p class="hero-tag">✦ AI-Powered Travel Platform</p>
+    <h1 class="hero-title">Discover the<br/><em>World's Most</em><br/>Iconic Places</h1>
+    <p class="hero-sub">Let our AI curate your perfect journey — tailored to your dreams, budget, and soul.</p>
+    <div class="hero-cta">
+      <a href="pages/packages.html" class="btn btn-gold">Explore Tours</a>
+      <a href="pages/ai-planner.html" class="btn btn-outline-white">✦ AI Planner</a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><strong>50K+</strong><span>Happy Travelers</span></div>
+    <div class="stat-div"></div>
+    <div class="stat"><strong>5</strong><span>Iconic Destinations</span></div>
+    <div class="stat-div"></div>
+    <div class="stat"><strong>98%</strong><span>Satisfaction</span></div>
+  </div>
+  <div class="slide-dots">
+    <span class="dot active" onclick="goSlide(0)"></span>
+    <span class="dot" onclick="goSlide(1)"></span>
+    <span class="dot" onclick="goSlide(2)"></span>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section" style="background:#faf7f2">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-tag">Why DreamRoute</p>
+      <h2 class="section-title">Travel Like Never Before</h2>
+    </div>
+    <div class="features-row">
+      <div class="feature-card fade-up"><div class="feature-icon">🤖</div><h3>AI Travel Planner</h3><p>Claude AI crafts personalized itineraries based on your interests, budget, and travel style.</p></div>
+      <div class="feature-card fade-up" style="transition-delay:.1s"><div class="feature-icon">💎</div><h3>Curated Luxury</h3><p>Every hotel, guide, and experience is hand-selected by our expert travel team worldwide.</p></div>
+      <div class="feature-card fade-up" style="transition-delay:.2s"><div class="feature-icon">🛡️</div><h3>Travel Protected</h3><p>Comprehensive travel insurance, 24/7 concierge support, and free cancellation policy.</p></div>
+      <div class="feature-card fade-up" style="transition-delay:.3s"><div class="feature-icon">💰</div><h3>Best Price Guaranteed</h3><p>We match any lower price found within 48 hours of booking, no questions asked.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- DESTINATIONS PREVIEW — matches destinations.html style -->
+<section class="section" style="background:white">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-tag">Popular Escapes</p>
+      <h2 class="section-title">Top Destinations</h2>
+      <p class="section-sub">Handpicked destinations that captivate the imagination</p>
+    </div>
+    <div class="dest-grid" id="destGrid"></div>
+    <div style="text-align:center;margin-top:2.5rem">
+      <a href="pages/destinations.html" class="btn btn-primary">View All Destinations →</a>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<div class="cta-banner">
+  <div class="container">
+    <p class="section-tag">Start Planning Today</p>
+    <h2>Your Dream Journey Awaits</h2>
+    <p>Let our AI build a personalized itinerary in seconds — completely free.</p>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+      <a href="pages/ai-planner.html" class="btn btn-gold">✦ Try AI Planner</a>
+      <a href="pages/booking.html" class="btn btn-outline-white">Book a Tour</a>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logo">DreamRoute</div>
+        <p>AI-powered travel experiences for the curious soul. Every journey begins with a dream.</p>
+        <div class="social-row">
+          <a href="#" class="social-link">Instagram</a>
+          <a href="#" class="social-link">Twitter</a>
+          <a href="#" class="social-link">Facebook</a>
+        </div>
+      </div>
+      <div class="footer-col"><h5>Explore</h5><a href="pages/destinations.html">Destinations</a><a href="pages/packages.html">Tour Packages</a><a href="pages/ai-planner.html">AI Planner</a><a href="pages/reviews.html">Reviews</a></div>
+      <div class="footer-col"><h5>Company</h5><a href="#">About Us</a><a href="#">Careers</a><a href="#">Press</a><a href="#">Sustainability</a></div>
+      <div class="footer-col"><h5>Support</h5><a href="#">Help Center</a><a href="#">Cancellation Policy</a><a href="#">Privacy Policy</a><a href="#">Terms of Service</a></div>
+    </div>
+    <div class="footer-bottom"><p>© 2026 DreamRoute. All rights reserved.</p></div>
+  </div>
+</footer>
+
+<div id="toast" class="toast"></div>
+<script src="js/shared.js"></script>
+<script>
+  /* ── SLIDESHOW ── */
+  let cur=0, timer;
+  function startSlides(){ timer=setInterval(()=>{ cur=(cur+1)%3; upd(); },5000); }
+  function goSlide(n){ clearInterval(timer); cur=n; upd(); startSlides(); }
+  function upd(){
+    document.querySelectorAll('.hero-slide').forEach((s,i)=>s.classList.toggle('active',i===cur));
+    document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===cur));
+  }
+  startSlides();
+
+  /* ── SEARCH ── */
+  function doSearch(){
+    const d=document.getElementById('sDest').value.trim();
+    if(!d){showToast('Please enter a destination');return;}
+    window.location.href=`pages/destinations.html?search=${encodeURIComponent(d)}`;
+  }
+
+  /* ── NEW DESTINATIONS DATA — Paris, Dubai, Goa, Tokyo, Rome ── */
+  const DESTINATIONS = [
+    { flag:'🇫🇷', name:'Paris',  tagline:'The City of Love — romantic, iconic, timeless.',
+      img:'https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=900&q=85',
+      pills:['🏛️ Cultural','💎 Luxury','from $1,299'], tall:true },
+    { flag:'🇦🇪', name:'Dubai',  tagline:'Futuristic skylines meet golden desert sands.',
+      img:'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=700&q=85',
+      pills:['💎 Luxury','🏙️ Modern','from $1,599'], tall:false },
+    { flag:'🇮🇳', name:'Goa',    tagline:'Sun-soaked beaches with Portuguese heritage.',
+      img:'https://images.unsplash.com/photo-1614082242765-7c98ca0f3df3?w=700&q=85',
+      pills:['🏖️ Beach','🎉 Nightlife','from $499'], tall:false },
+    { flag:'🇯🇵', name:'Tokyo',  tagline:'Ancient tradition meets hyper-modern innovation.',
+      img:'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=700&q=85',
+      pills:['🏛️ Cultural','🍣 Food','from $1,499'], tall:false },
+    { flag:'🇮🇹', name:'Rome',   tagline:'Two thousand years of history on every street.',
+      img:'https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=700&q=85',
+      pills:['🏛️ Ancient','🎨 Art','from $1,099'], tall:false },
+  ];
+
+  /* ── RENDER DESTINATION GRID ── */
+  document.addEventListener('DOMContentLoaded', ()=>{
+    const grid = document.getElementById('destGrid');
+    grid.innerHTML = DESTINATIONS.map((d,i)=>`
+      <div class="dest-main-card${d.tall?' tall':''} fade-up"
+           style="transition-delay:${i*.09}s"
+           onclick="window.location.href='pages/destinations.html'">
+        <div class="card-h">
+          <img src="${d.img}" alt="${d.name}" loading="lazy"/>
+        </div>
+        <div class="dest-card-overlay"></div>
+        <button class="dest-explore-btn">Explore →</button>
+        <div class="dest-card-content">
+          <span class="dest-flag">${d.flag}</span>
+          <h3 class="dest-card-name">${d.name}</h3>
+          <p class="dest-card-tagline">${d.tagline}</p>
+          <div class="dest-card-meta">
+            ${d.pills.map(p=>`<span class="dest-meta-pill">${p}</span>`).join('')}
+          </div>
+        </div>
+      </div>`).join('');
+
+    document.querySelectorAll('.fade-up').forEach(el=>observer.observe(el));
+  });
+</script>
+</body>
+</html>

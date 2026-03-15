@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>My Dashboard — DreamRoute</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--gold:#c9a96e;--gold-light:#e8d5a8;--gold-dark:#a07e4a;--dark:#1a1209;--cream:#faf7f2;--text:#3d2e1a;--text-muted:#7a6a55;--border:#e8e0d0;--tr:all .3s cubic-bezier(.4,0,.2,1)}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'DM Sans',sans-serif;background:#f5f1ea;min-height:100vh}
+    h1,h2,h3,h4{font-family:'Cormorant Garamond',serif}
+
+    /* ── TOPBAR ── */
+    .topbar{background:var(--dark);padding:0 2rem;display:flex;align-items:center;height:64px;position:sticky;top:0;z-index:100;box-shadow:0 2px 20px rgba(0,0,0,.3)}
+    .topbar-logo{font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:var(--gold);letter-spacing:.12em;text-decoration:none;margin-right:auto;cursor:pointer}
+    .topbar-nav{display:flex;gap:.25rem;align-items:center}
+    .topbar-nav button{background:transparent;border:none;color:rgba(255,255,255,.65);font-size:.85rem;font-family:'DM Sans',sans-serif;cursor:pointer;padding:.45rem .85rem;border-radius:8px;transition:var(--tr)}
+    .topbar-nav button:hover{color:var(--gold);background:rgba(201,169,110,.08)}
+    .topbar-nav button.active{color:var(--gold);background:rgba(201,169,110,.12)}
+    .user-badge{display:flex;align-items:center;gap:.6rem;margin-left:1rem}
+    .user-avatar{width:34px;height:34px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--dark);font-size:.9rem;flex-shrink:0}
+    .user-name{color:rgba(255,255,255,.8);font-size:.85rem}
+    .btn-logout{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.6);padding:.4rem 1rem;border-radius:20px;font-size:.8rem;cursor:pointer;transition:var(--tr);font-family:'DM Sans',sans-serif;margin-left:.5rem}
+    .btn-logout:hover{border-color:var(--gold);color:var(--gold)}
+
+    /* ── LAYOUT ── */
+    .dash-layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 64px)}
+
+    /* ── SIDEBAR ── */
+    .sidebar{background:white;border-right:1px solid var(--border);padding:2rem 0;position:sticky;top:64px;height:calc(100vh - 64px);overflow-y:auto}
+    .sidebar-section{margin-bottom:2rem;padding:0 1.25rem}
+    .sidebar-label{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.14em;color:var(--text-muted);margin-bottom:.75rem;padding:0 .5rem}
+    .sidebar-link{display:flex;align-items:center;gap:.75rem;padding:.7rem .75rem;border-radius:10px;color:var(--text-muted);font-size:.88rem;cursor:pointer;transition:var(--tr);margin-bottom:.2rem;text-decoration:none;border:none;background:transparent;width:100%;text-align:left;font-family:'DM Sans',sans-serif}
+    .sidebar-link:hover{background:#faf7f2;color:var(--dark)}
+    .sidebar-link.active{background:linear-gradient(135deg,#fdf6e8,#faf0d7);color:var(--gold-dark);font-weight:600}
+    .sidebar-icon{font-size:1rem;width:20px;text-align:center}
+    .user-role-pill{background:#dcfce7;color:#166534;font-size:.72rem;font-weight:600;padding:.25rem .65rem;border-radius:20px;margin:0 1.25rem 1.5rem;display:inline-block}
+
+    /* ── MAIN ── */
+    .main-content{padding:2.5rem;overflow-y:auto}
+    .panel{display:none}.panel.active{display:block}
+
+    /* ── WELCOME BANNER ── */
+    .welcome-banner{background:linear-gradient(135deg,var(--dark) 0%,#2d1a06 100%);border-radius:20px;padding:2.5rem;margin-bottom:2rem;position:relative;overflow:hidden}
+    .welcome-banner::after{content:'✦';position:absolute;right:3rem;top:50%;transform:translateY(-50%);font-size:8rem;color:rgba(201,169,110,.08);line-height:1}
+    .welcome-banner h2{color:var(--cream);font-size:2rem;margin-bottom:.35rem}
+    .welcome-banner p{color:rgba(255,255,255,.55);font-size:.92rem}
+    .welcome-actions{display:flex;gap:.75rem;margin-top:1.5rem;flex-wrap:wrap}
+    .btn-w{padding:.75rem 1.5rem;border-radius:50px;font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:600;cursor:pointer;transition:var(--tr);text-decoration:none;display:inline-flex;align-items:center;gap:.4rem;border:none}
+    .btn-gold{background:var(--gold);color:var(--dark)}.btn-gold:hover{background:var(--gold-light);transform:translateY(-2px)}
+    .btn-outline-w{background:transparent;color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.25)}.btn-outline-w:hover{border-color:var(--gold);color:var(--gold)}
+
+    /* ── STAT CARDS ── */
+    .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem}
+    .stat-card{background:white;border-radius:16px;padding:1.5rem;box-shadow:0 2px 16px rgba(26,18,9,.06);transition:var(--tr);cursor:pointer}
+    .stat-card:hover{transform:translateY(-3px);box-shadow:0 8px 30px rgba(26,18,9,.1)}
+    .stat-icon{font-size:1.75rem;margin-bottom:.75rem}
+    .stat-val{font-size:1.75rem;font-family:'Cormorant Garamond',serif;font-weight:700;color:var(--dark)}
+    .stat-label{font-size:.78rem;color:var(--text-muted);margin-top:.2rem}
+
+    /* ── SECTION CARD ── */
+    .section-card{background:white;border-radius:16px;box-shadow:0 2px 16px rgba(26,18,9,.06);overflow:hidden;margin-bottom:1.5rem}
+    .section-card-header{display:flex;justify-content:space-between;align-items:center;padding:1.25rem 1.5rem;border-bottom:1px solid var(--border)}
+    .section-card-header h3{font-size:1.15rem}
+
+    /* ── TABLE ── */
+    .tbl{width:100%;border-collapse:collapse;font-size:.875rem}
+    .tbl th{background:#f8f5f0;padding:.7rem 1rem;text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);font-weight:600}
+    .tbl td{padding:.9rem 1rem;border-bottom:1px solid #f5f2ec;vertical-align:middle}
+    .tbl tr:last-child td{border:none}
+    .tbl tr:hover td{background:#fdf9f4}
+    .status-badge{display:inline-block;padding:.25rem .75rem;border-radius:20px;font-size:.72rem;font-weight:600;text-transform:uppercase}
+    .s-pending{background:#fef9c3;color:#854d0e}
+    .s-confirmed{background:#dcfce7;color:#166534}
+    .s-cancelled{background:#fee2e2;color:#991b1b}
+
+    /* ── EMPTY STATE ── */
+    .empty-state{text-align:center;padding:3rem 2rem;color:var(--text-muted)}
+    .empty-icon{font-size:3rem;margin-bottom:1rem}
+
+    /* ── WISHLIST ── */
+    .wishlist-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem;padding:1.25rem}
+    .wish-card{border-radius:14px;overflow:hidden;aspect-ratio:4/3;position:relative;box-shadow:0 4px 16px rgba(26,18,9,.1);transition:var(--tr)}
+    .wish-card:hover{transform:translateY(-4px)}
+    .wish-card img{width:100%;height:100%;object-fit:cover}
+    .wish-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(26,18,9,.75) 0%,transparent 55%)}
+    /* ✅ FIXED: remove button now visible and functional */
+    .wish-remove{position:absolute;top:.6rem;right:.6rem;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.95);border:none;cursor:pointer;font-size:.8rem;font-weight:700;color:#dc2626;display:flex;align-items:center;justify-content:center;z-index:10;transition:var(--tr)}
+    .wish-remove:hover{background:#fee2e2;transform:scale(1.15)}
+    .wish-info{position:absolute;bottom:.75rem;left:.75rem;right:.75rem;color:white;z-index:5}
+    .wish-info h4{font-size:.9rem;font-weight:600;margin-bottom:.2rem}
+    .wish-info p{font-size:.75rem;opacity:.8;margin-bottom:.4rem}
+    .wish-book-btn{background:var(--gold);color:var(--dark);border:none;padding:.25rem .75rem;border-radius:20px;font-size:.72rem;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif}
+    .wish-book-btn:hover{background:var(--gold-light)}
+    .wish-add-card{background:#f8f5f0;display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px dashed var(--border);border-radius:14px;aspect-ratio:4/3;transition:var(--tr)}
+    .wish-add-card:hover{border-color:var(--gold);background:#faf7f2}
+
+    /* ── PROFILE ── */
+    .profile-grid{display:grid;grid-template-columns:280px 1fr;gap:1.5rem}
+    .profile-card{background:white;border-radius:16px;padding:2rem;text-align:center;box-shadow:0 2px 16px rgba(26,18,9,.06)}
+    .profile-avatar{width:80px;height:80px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:1.75rem;font-weight:700;color:var(--dark);margin:0 auto 1rem}
+    .profile-name{font-size:1.4rem;margin-bottom:.25rem}
+    .profile-role{background:#dcfce7;color:#166534;font-size:.72rem;font-weight:600;padding:.25rem .65rem;border-radius:20px}
+    .profile-stat{display:flex;justify-content:space-around;margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--border)}
+    .p-stat{text-align:center}.p-stat strong{display:block;font-size:1.25rem;color:var(--dark)}.p-stat span{font-size:.75rem;color:var(--text-muted)}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+    .form-group{margin-bottom:1.1rem}
+    .form-label{display:block;font-size:.75rem;font-weight:600;color:var(--text-muted);margin-bottom:.4rem;letter-spacing:.06em;text-transform:uppercase}
+    .form-input{width:100%;background:#faf7f2;border:1.5px solid var(--border);border-radius:10px;padding:.85rem 1rem;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.92rem;outline:none;transition:border-color .2s}
+    .form-input:focus{border-color:var(--gold)}
+
+    /* ── DESTINATIONS PANEL ── */
+    .dest-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.25rem;padding:1.25rem}
+    .dest-card{border-radius:16px;overflow:hidden;background:white;box-shadow:0 2px 16px rgba(26,18,9,.07);transition:var(--tr);cursor:pointer}
+    .dest-card:hover{transform:translateY(-5px);box-shadow:0 12px 36px rgba(26,18,9,.14)}
+    .dest-img{width:100%;height:170px;object-fit:cover}
+    .dest-body{padding:1rem}
+    .dest-name{font-size:1.1rem;font-weight:600;color:var(--dark);margin-bottom:.3rem;font-family:'Cormorant Garamond',serif}
+    .dest-tag{font-size:.75rem;color:var(--text-muted);margin-bottom:.6rem}
+    .dest-price{font-size:.9rem;font-weight:700;color:var(--gold-dark)}
+    .cat-filter{display:flex;gap:.5rem;flex-wrap:wrap;padding:1rem 1.25rem;border-bottom:1px solid var(--border)}
+    .cat-btn{background:#f0ece4;border:1.5px solid var(--border);border-radius:20px;padding:.35rem .9rem;font-size:.8rem;font-family:'DM Sans',sans-serif;cursor:pointer;transition:var(--tr);color:var(--text-muted)}
+    .cat-btn.active,.cat-btn:hover{background:var(--dark);color:var(--gold);border-color:var(--dark)}
+
+    /* ── PACKAGES PANEL ── */
+    .pkg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.25rem;padding:1.25rem}
+    .pkg-card{background:white;border-radius:16px;overflow:hidden;box-shadow:0 2px 16px rgba(26,18,9,.07);transition:var(--tr)}
+    .pkg-card:hover{transform:translateY(-4px);box-shadow:0 12px 36px rgba(26,18,9,.12)}
+    .pkg-img{width:100%;height:160px;object-fit:cover}
+    .pkg-body{padding:1.25rem}
+    .pkg-badge{background:var(--gold-light);color:var(--gold-dark);font-size:.7rem;font-weight:700;padding:.2rem .6rem;border-radius:10px;display:inline-block;margin-bottom:.6rem}
+    .pkg-name{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:600;color:var(--dark);margin-bottom:.4rem}
+    .pkg-footer{display:flex;justify-content:space-between;align-items:center;margin-top:1rem;padding-top:.75rem;border-top:1px solid var(--border)}
+    .pkg-price{font-size:1.1rem;font-weight:700;color:var(--gold-dark)}
+
+    /* ── AI PLANNER PANEL ── */
+    .ai-wrap{max-width:720px;margin:0 auto}
+    .ai-hero{background:linear-gradient(135deg,var(--dark),#2d1a06);border-radius:20px;padding:2.5rem;text-align:center;margin-bottom:2rem;position:relative;overflow:hidden}
+    .ai-hero h2{color:var(--cream);font-size:2rem;margin-bottom:.5rem}
+    .ai-hero p{color:rgba(255,255,255,.55);font-size:.92rem}
+    .ai-form{background:white;border-radius:16px;padding:1.75rem;box-shadow:0 2px 16px rgba(26,18,9,.06)}
+    .ai-input{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:.85rem 1rem;font-family:'DM Sans',sans-serif;font-size:.92rem;outline:none;background:#faf7f2;resize:none;transition:border-color .2s}
+    .ai-input:focus{border-color:var(--gold)}
+    .ai-result{background:#faf7f2;border-radius:12px;padding:1.5rem;margin-top:1.25rem;font-size:.92rem;line-height:1.7;color:var(--text);display:none;border-left:3px solid var(--gold)}
+
+    /* ── BOOKING PANEL ── */
+    .bk-wrap{max-width:680px;margin:0 auto}
+    .bk-form{background:white;border-radius:16px;padding:2rem;box-shadow:0 2px 16px rgba(26,18,9,.06)}
+    .bk-title{font-size:1.75rem;color:var(--dark);margin-bottom:.3rem}
+    .bk-sub{color:var(--text-muted);font-size:.9rem;margin-bottom:1.75rem}
+    .bk-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+    .bk-success{background:white;border-radius:20px;padding:3rem 2rem;text-align:center;display:none}
+    .bk-success-icon{font-size:3.5rem;margin-bottom:1rem}
+
+    /* ── REVIEWS PANEL ── */
+    .rv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.25rem;padding:1.25rem}
+    .rv-card{background:white;border-radius:14px;padding:1.25rem;box-shadow:0 2px 14px rgba(26,18,9,.06);border:1px solid var(--border)}
+    .rv-stars{color:var(--gold);font-size:1rem;margin-bottom:.6rem}
+    .rv-text{font-size:.88rem;color:var(--text);line-height:1.6;margin-bottom:.75rem}
+    .rv-author{font-size:.8rem;color:var(--text-muted)}
+    .rv-form{background:var(--dark);border-radius:16px;padding:1.75rem;margin-bottom:1.5rem}
+    .rv-form h3{color:var(--gold);font-size:1.25rem;margin-bottom:1.25rem}
+    .dark-input{width:100%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:.85rem 1rem;color:white;font-family:'DM Sans',sans-serif;font-size:.9rem;outline:none;margin-bottom:.85rem}
+    .dark-input::placeholder{color:rgba(255,255,255,.3)}
+    .dark-input:focus{border-color:var(--gold)}
+    .star-row{display:flex;gap:.3rem;margin-bottom:.85rem}
+    .star-btn{background:none;border:none;font-size:1.6rem;cursor:pointer;color:#555;transition:color .15s;line-height:1}
+    .star-btn.lit{color:var(--gold)}
+
+    /* ── TOAST ── */
+    .toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(100px);background:var(--dark);color:white;padding:.9rem 2rem;border-radius:50px;font-size:.9rem;z-index:9999;transition:transform .4s cubic-bezier(.34,1.56,.64,1);white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.3);border-left:3px solid var(--gold)}
+    .toast.show{transform:translateX(-50%) translateY(0)}
+
+    /* ── PAGE TITLE ── */
+    .page-title{font-size:1.75rem;margin-bottom:1.5rem;color:var(--dark)}
+
+    @media(max-width:768px){
+      .dash-layout{grid-template-columns:1fr}
+      .sidebar{display:none}
+      .main-content{padding:1.25rem}
+      .topbar-nav{display:none}
+      .stats-row{grid-template-columns:1fr 1fr}
+      .profile-grid{grid-template-columns:1fr}
+      .bk-row{grid-template-columns:1fr}
+      .form-grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="topbar-logo" onclick="switchPanel('overview')">DreamRoute</span>
+  <nav class="topbar-nav">
+    <button onclick="switchPanel('destinations')" id="nav-destinations">Destinations</button>
+    <button onclick="switchPanel('packages')"    id="nav-packages">Packages</button>
+    <button onclick="switchPanel('ai')"          id="nav-ai">AI Planner</button>
+    <button onclick="switchPanel('booking')"     id="nav-booking">Book Now</button>
+    <button onclick="switchPanel('reviews')"     id="nav-reviews">Reviews</button>
+  </nav>
+  <div class="user-badge">
+    <div class="user-avatar" id="topAvatar">U</div>
+    <span class="user-name" id="topName">Traveler</span>
+    <button class="btn-logout" onclick="logout()">Sign Out</button>
+  </div>
+</div>
+
+<div class="dash-layout">
+  <aside class="sidebar">
+    <div style="padding:0 1.25rem 1rem">
+      <span class="user-role-pill">👤 Traveler Account</span>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">My Account</div>
+      <button class="sidebar-link active" id="sb-overview"   onclick="switchPanel('overview')">  <span class="sidebar-icon">🏠</span> Overview</button>
+      <button class="sidebar-link"        id="sb-mybookings" onclick="switchPanel('mybookings')"><span class="sidebar-icon">🗓️</span> My Bookings</button>
+      <button class="sidebar-link"        id="sb-wishlist"   onclick="switchPanel('wishlist')">  <span class="sidebar-icon">❤️</span> Wishlist</button>
+      <button class="sidebar-link"        id="sb-profile"    onclick="switchPanel('profile')">   <span class="sidebar-icon">👤</span> My Profile</button>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Explore</div>
+      <button class="sidebar-link" id="sb-destinations" onclick="switchPanel('destinations')"><span class="sidebar-icon">🌍</span> Destinations</button>
+      <button class="sidebar-link" id="sb-packages"     onclick="switchPanel('packages')">    <span class="sidebar-icon">📦</span> Tour Packages</button>
+      <button class="sidebar-link" id="sb-ai"           onclick="switchPanel('ai')">          <span class="sidebar-icon">🤖</span> AI Planner</button>
+      <button class="sidebar-link" id="sb-booking"      onclick="switchPanel('booking')">     <span class="sidebar-icon">➕</span> New Booking</button>
+      <button class="sidebar-link" id="sb-reviews"      onclick="switchPanel('reviews')">     <span class="sidebar-icon">⭐</span> Reviews</button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+
+    <!-- OVERVIEW -->
+    <div class="panel active" id="panel-overview">
+      <div class="welcome-banner">
+        <h2 id="welcomeMsg">Welcome back! ✦</h2>
+        <p id="welcomeSub">Here's a summary of your DreamRoute travel journey.</p>
+        <div class="welcome-actions">
+          <button class="btn-w btn-gold"      onclick="switchPanel('booking')">➕ New Booking</button>
+          <button class="btn-w btn-outline-w" onclick="switchPanel('ai')">🤖 AI Planner</button>
+          <button class="btn-w btn-outline-w" onclick="switchPanel('destinations')">🌍 Destinations</button>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card" onclick="switchPanel('mybookings')"><div class="stat-icon">🗓️</div><div class="stat-val" id="myBookCount">0</div><div class="stat-label">My Bookings</div></div>
+        <div class="stat-card" onclick="switchPanel('mybookings')"><div class="stat-icon">✅</div><div class="stat-val" id="myConfirmed">0</div><div class="stat-label">Confirmed</div></div>
+        <div class="stat-card" onclick="switchPanel('wishlist')"> <div class="stat-icon">❤️</div><div class="stat-val" id="myWishCount">3</div><div class="stat-label">Wishlist</div></div>
+        <div class="stat-card" onclick="switchPanel('reviews')">  <div class="stat-icon">⭐</div><div class="stat-val" id="myReviews">0</div><div class="stat-label">My Reviews</div></div>
+      </div>
+      <div class="section-card">
+        <div class="section-card-header">
+          <h3>Recent Bookings</h3>
+          <button onclick="switchPanel('mybookings')" style="font-size:.85rem;color:var(--gold-dark);background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif">View all →</button>
+        </div>
+        <div id="recentBookings"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:1rem;margin-top:1.5rem">
+        <div onclick="switchPanel('destinations')" style="background:white;border-radius:14px;padding:1.25rem;text-align:center;cursor:pointer;box-shadow:0 2px 12px rgba(26,18,9,.06);transition:var(--tr)" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''"><div style="font-size:1.8rem;margin-bottom:.5rem">🌍</div><div style="font-size:.85rem;font-weight:600;color:var(--dark)">Destinations</div></div>
+        <div onclick="switchPanel('packages')"    style="background:white;border-radius:14px;padding:1.25rem;text-align:center;cursor:pointer;box-shadow:0 2px 12px rgba(26,18,9,.06);transition:var(--tr)" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''"><div style="font-size:1.8rem;margin-bottom:.5rem">📦</div><div style="font-size:.85rem;font-weight:600;color:var(--dark)">Packages</div></div>
+        <div onclick="switchPanel('booking')"     style="background:white;border-radius:14px;padding:1.25rem;text-align:center;cursor:pointer;box-shadow:0 2px 12px rgba(26,18,9,.06);transition:var(--tr)" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''"><div style="font-size:1.8rem;margin-bottom:.5rem">📋</div><div style="font-size:.85rem;font-weight:600;color:var(--dark)">Book a Trip</div></div>
+        <div onclick="switchPanel('ai')"          style="background:white;border-radius:14px;padding:1.25rem;text-align:center;cursor:pointer;box-shadow:0 2px 12px rgba(26,18,9,.06);transition:var(--tr)" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''"><div style="font-size:1.8rem;margin-bottom:.5rem">🤖</div><div style="font-size:.85rem;font-weight:600;color:var(--dark)">AI Planner</div></div>
+        <div onclick="switchPanel('reviews')"     style="background:white;border-radius:14px;padding:1.25rem;text-align:center;cursor:pointer;box-shadow:0 2px 12px rgba(26,18,9,.06);transition:var(--tr)" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''"><div style="font-size:1.8rem;margin-bottom:.5rem">⭐</div><div style="font-size:.85rem;font-weight:600;color:var(--dark)">Reviews</div></div>
+        <div onclick="switchPanel('wishlist')"    style="background:white;border-radius:14px;padding:1.25rem;text-align:center;cursor:pointer;box-shadow:0 2px 12px rgba(26,18,9,.06);transition:var(--tr)" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''"><div style="font-size:1.8rem;margin-bottom:.5rem">❤️</div><div style="font-size:.85rem;font-weight:600;color:var(--dark)">Wishlist</div></div>
+      </div>
+    </div>
+
+    <!-- MY BOOKINGS -->
+    <div class="panel" id="panel-mybookings">
+      <h2 class="page-title">My Bookings</h2>
+      <div class="section-card">
+        <div class="section-card-header">
+          <h3>All My Bookings</h3>
+          <button class="btn-w btn-gold" onclick="switchPanel('booking')" style="padding:.55rem 1.25rem;font-size:.82rem">➕ New Booking</button>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="tbl">
+            <thead><tr><th>#</th><th>Destination</th><th>Date</th><th>Travelers</th><th>Budget</th><th>Status</th></tr></thead>
+            <tbody id="myBookingsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ✅ WISHLIST PANEL — HTML unchanged, fix is in JS below -->
+    <div class="panel" id="panel-wishlist">
+      <h2 class="page-title">My Wishlist</h2>
+      <div class="section-card">
+        <div class="section-card-header">
+          <h3>Saved Destinations</h3>
+          <button class="btn-w btn-gold" onclick="switchPanel('destinations')" style="padding:.55rem 1.25rem;font-size:.82rem">🌍 Explore More</button>
+        </div>
+        <div class="wishlist-grid" id="wishlistGrid"></div>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="panel" id="panel-profile">
+      <h2 class="page-title">My Profile</h2>
+      <div class="profile-grid">
+        <div class="profile-card">
+          <div class="profile-avatar" id="profileAvatar">U</div>
+          <h3 class="profile-name" id="profileName">Traveler</h3>
+          <span class="profile-role">👤 Traveler</span>
+          <div style="font-size:.85rem;color:var(--text-muted);margin-top:.5rem" id="profileEmail">—</div>
+          <div class="profile-stat">
+            <div class="p-stat"><strong id="ps1">0</strong><span>Bookings</span></div>
+            <div class="p-stat"><strong id="ps2">3</strong><span>Wishlist</span></div>
+            <div class="p-stat"><strong id="ps3">0</strong><span>Reviews</span></div>
+          </div>
+        </div>
+        <div class="section-card">
+          <div class="section-card-header"><h3>Edit Profile</h3></div>
+          <div style="padding:1.5rem">
+            <div class="form-grid">
+              <div class="form-group"><label class="form-label">First Name</label><input class="form-input" type="text" id="pfFirst" placeholder="First name"/></div>
+              <div class="form-group"><label class="form-label">Last Name</label><input class="form-input" type="text" id="pfLast" placeholder="Last name"/></div>
+            </div>
+            <div class="form-group"><label class="form-label">Email</label><input class="form-input" type="email" id="pfEmail" placeholder="Email address"/></div>
+            <div class="form-group"><label class="form-label">Phone</label><input class="form-input" type="tel" id="pfPhone" placeholder="+91 98765 43210"/></div>
+            <div class="form-group"><label class="form-label">Preferred Destinations</label><input class="form-input" type="text" id="pfPrefs" placeholder="e.g. Beach, Cultural, Adventure"/></div>
+            <button class="btn-w btn-gold" onclick="saveProfile()" style="padding:.8rem 2rem">Save Changes</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DESTINATIONS -->
+    <div class="panel" id="panel-destinations">
+      <h2 class="page-title">Explore Destinations</h2>
+      <div class="section-card">
+        <div class="cat-filter">
+          <button class="cat-btn active" onclick="filterDest('all',this)">All</button>
+          <button class="cat-btn" onclick="filterDest('beach',this)">🏖️ Beach</button>
+          <button class="cat-btn" onclick="filterDest('mountain',this)">🏔️ Mountain</button>
+          <button class="cat-btn" onclick="filterDest('cultural',this)">🏛️ Cultural</button>
+          <button class="cat-btn" onclick="filterDest('wildlife',this)">🐘 Wildlife</button>
+          <button class="cat-btn" onclick="filterDest('europe',this)">🇪🇺 Europe</button>
+        </div>
+        <div class="dest-grid" id="destGrid"></div>
+      </div>
+    </div>
+
+    <!-- PACKAGES -->
+    <div class="panel" id="panel-packages">
+      <h2 class="page-title">Tour Packages</h2>
+      <div class="section-card">
+        <div class="section-card-header"><h3>All Available Packages</h3></div>
+        <div class="pkg-grid" id="pkgGrid"></div>
+      </div>
+    </div>
+
+    <!-- AI PLANNER -->
+    <div class="panel" id="panel-ai">
+      <div class="ai-wrap">
+        <div class="ai-hero">
+          <div style="font-size:3rem;margin-bottom:.75rem">🤖</div>
+          <h2>AI Travel Planner</h2>
+          <p>Tell me your dream trip — I'll plan it for you instantly!</p>
+        </div>
+        <div class="ai-form">
+          <div class="form-group"><label class="form-label">Where do you want to go?</label><input class="form-input" type="text" id="aiDest" placeholder="e.g. Bali, Paris, Kerala, Maldives…"/></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+            <div class="form-group"><label class="form-label">Budget (₹)</label><input class="form-input" type="number" id="aiBudget" placeholder="e.g. 50000"/></div>
+            <div class="form-group"><label class="form-label">Duration (days)</label><input class="form-input" type="number" id="aiDays" placeholder="e.g. 7"/></div>
+          </div>
+          <div class="form-group"><label class="form-label">Travel Style</label>
+            <select class="form-input" id="aiStyle">
+              <option value="">Select style…</option>
+              <option>Adventure & Trekking</option><option>Relaxation & Beach</option>
+              <option>Cultural & Heritage</option><option>Wildlife & Nature</option>
+              <option>Honeymoon & Romance</option><option>Family Vacation</option><option>Budget Backpacking</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label">Any special requests?</label><textarea class="form-input ai-input" id="aiNotes" rows="3" placeholder="Vegetarian food, wheelchair accessible, kid-friendly…"></textarea></div>
+          <button class="btn-w btn-gold" onclick="getAIPlan()" id="aiBtn" style="width:100%;justify-content:center;padding:1rem">🤖 Generate My Travel Plan</button>
+          <div class="ai-result" id="aiResult"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NEW BOOKING -->
+    <div class="panel" id="panel-booking">
+      <div class="bk-wrap">
+        <div class="bk-success" id="bkSuccess">
+          <div class="bk-success-icon">🎉</div>
+          <h2 style="font-size:2rem;color:var(--dark);margin-bottom:.5rem">Booking Confirmed!</h2>
+          <p id="bkSuccessMsg" style="color:var(--text-muted);margin-bottom:2rem">Your trip has been booked successfully!</p>
+          <div style="display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center">
+            <button class="btn-w btn-gold" onclick="resetBooking()">📋 Book Another Trip</button>
+            <button class="btn-w" style="background:#f0ece4;color:var(--dark);border:1.5px solid var(--border)" onclick="switchPanel('mybookings')">🗓️ My Bookings</button>
+            <button class="btn-w" style="background:#f0ece4;color:var(--dark);border:1.5px solid var(--border)" onclick="switchPanel('destinations')">🌍 Destinations</button>
+            <button class="btn-w" style="background:#f0ece4;color:var(--dark);border:1.5px solid var(--border)" onclick="switchPanel('reviews')">⭐ Write a Review</button>
+            <button class="btn-w" style="background:#f0ece4;color:var(--dark);border:1.5px solid var(--border)" onclick="switchPanel('overview')">🏠 Dashboard</button>
+          </div>
+        </div>
+        <div class="bk-form" id="bkFormWrap">
+          <h2 class="bk-title">Book Your Trip</h2>
+          <p class="bk-sub">Fill in the details below and confirm your booking</p>
+          <div class="bk-row">
+            <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" type="text" id="bkName" placeholder="Your full name"/></div>
+            <div class="form-group"><label class="form-label">Email</label><input class="form-input" type="email" id="bkEmail" placeholder="your@email.com"/></div>
+          </div>
+          <div class="bk-row">
+            <div class="form-group"><label class="form-label">Phone</label><input class="form-input" type="tel" id="bkPhone" placeholder="+91 98765 43210"/></div>
+            <div class="form-group"><label class="form-label">Destination</label>
+              <select class="form-input" id="bkDest">
+                <option value="">Select destination…</option>
+                <option>Maldives</option><option>Bali, Indonesia</option><option>Santorini, Greece</option>
+                <option>Kerala, India</option><option>Rajasthan, India</option><option>Paris, France</option>
+                <option>Leh-Ladakh, India</option><option>Kenya Safari</option>
+              </select>
+            </div>
+          </div>
+          <div class="bk-row">
+            <div class="form-group"><label class="form-label">Travel Date</label><input class="form-input" type="date" id="bkDate"/></div>
+            <div class="form-group"><label class="form-label">No. of Travelers</label><input class="form-input" type="number" id="bkTrav" min="1" placeholder="2"/></div>
+          </div>
+          <div class="bk-row">
+            <div class="form-group"><label class="form-label">Budget (₹)</label><input class="form-input" type="number" id="bkBudget" placeholder="50000"/></div>
+            <div class="form-group"><label class="form-label">Package</label>
+              <select class="form-input" id="bkPkg">
+                <option value="">No package</option>
+                <option>Island Paradise — Maldives</option><option>Bali Explorer</option>
+                <option>Greece Romance</option><option>Kerala Backwaters</option>
+                <option>Royal Rajasthan</option><option>Paris City Break</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group"><label class="form-label">Special Requests</label><textarea class="form-input" id="bkNotes" rows="3" placeholder="Any special requirements…"></textarea></div>
+          <button class="btn-w btn-gold" onclick="submitBooking()" id="bkBtn" style="width:100%;justify-content:center;padding:1rem;margin-top:.5rem">Confirm Booking →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- REVIEWS -->
+    <div class="panel" id="panel-reviews">
+      <h2 class="page-title">Reviews</h2>
+      <div class="rv-form" id="rvFormWrap">
+        <h3>⭐ Share Your Experience</h3>
+        <div class="star-row" id="starRow">
+          <button class="star-btn" onclick="setRating(1)">★</button>
+          <button class="star-btn" onclick="setRating(2)">★</button>
+          <button class="star-btn" onclick="setRating(3)">★</button>
+          <button class="star-btn" onclick="setRating(4)">★</button>
+          <button class="star-btn" onclick="setRating(5)">★</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">
+          <input class="dark-input" type="text"  id="rvName"  placeholder="Your name" style="margin:0"/>
+          <input class="dark-input" type="text"  id="rvDest"  placeholder="Destination visited" style="margin:0"/>
+        </div>
+        <div style="height:.75rem"></div>
+        <input  class="dark-input" type="email" id="rvEmail" placeholder="Email (optional)"/>
+        <textarea class="dark-input" id="rvText" rows="3" placeholder="Tell us about your experience…"></textarea>
+        <button class="btn-w btn-gold" onclick="submitReview()" id="rvBtn">Submit Review ★</button>
+      </div>
+      <div id="rvSuccess" style="background:white;border-radius:16px;padding:2.5rem;text-align:center;margin-bottom:1.5rem;display:none">
+        <div style="font-size:3rem;margin-bottom:1rem">⭐</div>
+        <h3 style="font-size:1.5rem;color:var(--dark);margin-bottom:.5rem">Thank You for Your Review!</h3>
+        <p style="color:var(--text-muted);margin-bottom:1.5rem">Your review has been submitted successfully.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center">
+          <button class="btn-w btn-gold" onclick="writeAnotherReview()">✍️ Write Another</button>
+          <button class="btn-w" style="background:#f0ece4;color:var(--dark);border:1.5px solid var(--border)" onclick="switchPanel('booking')">📋 Book a Trip</button>
+          <button class="btn-w" style="background:#f0ece4;color:var(--dark);border:1.5px solid var(--border)" onclick="switchPanel('destinations')">🌍 Destinations</button>
+          <button class="btn-w" style="background:#f0ece4;color:var(--dark);border:1.5px solid var(--border)" onclick="switchPanel('overview')">🏠 Dashboard</button>
+        </div>
+      </div>
+      <div class="section-card">
+        <div class="section-card-header"><h3>Customer Reviews</h3></div>
+        <div class="rv-grid" id="rvGrid"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const API = 'http://127.0.0.1:8000/api';
+
+// AUTH CHECK
+const session = JSON.parse(localStorage.getItem('wl_session') || 'null');
+if (!session || session.role !== 'user') window.location.href = 'login.html';
+
+// INIT USER INFO
+const firstName = session?.name?.split(' ')[0] || 'Traveler';
+const initials  = session?.name?.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase() || 'U';
+document.getElementById('topAvatar').textContent    = initials;
+document.getElementById('topName').textContent      = session?.name || 'Traveler';
+document.getElementById('welcomeMsg').textContent   = `Welcome back, ${firstName}! ✦`;
+document.getElementById('welcomeSub').textContent   = `Here's a summary of your DreamRoute travel journey.`;
+document.getElementById('profileAvatar').textContent= initials;
+document.getElementById('profileName').textContent  = session?.name || '—';
+document.getElementById('profileEmail').textContent = session?.email || '—';
+if (session?.email) document.getElementById('pfEmail').value = session.email;
+if (session?.name) {
+  const parts = session.name.split(' ');
+  document.getElementById('pfFirst').value = parts[0] || '';
+  document.getElementById('pfLast').value  = parts.slice(1).join(' ') || '';
+}
+if (session?.name)  document.getElementById('bkName').value  = session.name;
+if (session?.email) document.getElementById('bkEmail').value = session.email;
+
+// BOOKINGS
+let allMyBookings = [];
+async function loadMyBookings() {
+  try {
+    const res = await fetch(API + '/bookings/');
+    const r   = await res.json();
+    if (r.success) allMyBookings = r.data.filter(b=>(b.email||'').toLowerCase()===(session?.email||'').toLowerCase());
+  } catch(e) {
+    allMyBookings = JSON.parse(localStorage.getItem('wl_bookings_' + session?.email) || '[]');
+  }
+  renderBookingStats(); renderRecentBookings(); renderBookingsTable();
+}
+function renderBookingStats() {
+  document.getElementById('myBookCount').textContent = allMyBookings.length;
+  document.getElementById('myConfirmed').textContent = allMyBookings.filter(b=>b.status==='confirmed').length;
+  document.getElementById('ps1').textContent         = allMyBookings.length;
+}
+function renderRecentBookings() {
+  const rb = document.getElementById('recentBookings');
+  if (!allMyBookings.length) {
+    rb.innerHTML = `<div class="empty-state"><div class="empty-icon">🗺️</div><p>No bookings yet.</p><button onclick="switchPanel('booking')" style="color:var(--gold-dark);font-weight:600;background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.9rem">Make your first booking →</button></div>`;
+    return;
+  }
+  rb.innerHTML = `<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Destination</th><th>Date</th><th>Travelers</th><th>Status</th></tr></thead><tbody>${[...allMyBookings].reverse().slice(0,5).map(b=>`<tr><td><strong>${b.destination||'—'}</strong></td><td>${b.travel_date||b.date||'—'}</td><td>${b.people||b.travelers||1}</td><td><span class="status-badge s-${b.status||'pending'}">${b.status||'pending'}</span></td></tr>`).join('')}</tbody></table></div>`;
+}
+function renderBookingsTable() {
+  const bt = document.getElementById('myBookingsTable');
+  if (!allMyBookings.length) {
+    bt.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">🗺️</div><p>No bookings yet.</p><button onclick="switchPanel('booking')" style="color:var(--gold-dark);font-weight:600;background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif">Book your first trip →</button></div></td></tr>`;
+    return;
+  }
+  bt.innerHTML = [...allMyBookings].reverse().map((b,i)=>`<tr><td style="font-size:.75rem;color:#aaa">#${b.id||i+1}</td><td><strong>${b.destination||'—'}</strong></td><td>${b.travel_date||b.date||'—'}</td><td>${b.people||b.travelers||1}</td><td>₹${Number(b.budget_inr||b.budget||0).toLocaleString('en-IN')}</td><td><span class="status-badge s-${b.status||'pending'}">${b.status||'pending'}</span></td></tr>`).join('');
+}
+loadMyBookings();
+
+// ══════════════════════════════════════
+// ✅ WISHLIST — FIXED (only this section changed)
+// Old code used: onclick="showToast('Removed from wishlist ✓')"
+// which only showed a toast but NEVER removed the card.
+// New code uses removeWish(index) which actually removes it.
+// ══════════════════════════════════════
+const WISH_KEY = 'dr_wishlist_' + (session?.email || 'guest');
+
+// Default wishlist shown on first visit
+const DEFAULT_WISH = [
+  {name:'Kerala, India',    tag:"God's Own Country", price:'₹40,859', img:'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=600&q=80'},
+  {name:'Rajasthan, India', tag:'Royal Heritage',    price:'₹63,609', img:'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=600&q=80'},
+  {name:'Paris, France',    tag:'City of Love',      price:'₹1,18,209',img:'https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=600&q=80'},
+];
+
+// Load from localStorage or use defaults
+let myWishlist = JSON.parse(localStorage.getItem(WISH_KEY) || 'null');
+if (!myWishlist) {
+  myWishlist = [...DEFAULT_WISH];
+  localStorage.setItem(WISH_KEY, JSON.stringify(myWishlist));
+}
+
+// Save wishlist to localStorage
+function saveWishlist() {
+  localStorage.setItem(WISH_KEY, JSON.stringify(myWishlist));
+}
+
+// Update wishlist count everywhere on page
+function updateWishCount() {
+  const n = myWishlist.length;
+  document.getElementById('myWishCount').textContent = n;
+  document.getElementById('ps2').textContent          = n;
+}
+
+// ✅ KEY FIX: renderWishlist draws cards with real removeWish(i) buttons
+function renderWishlist() {
+  updateWishCount();
+  const grid = document.getElementById('wishlistGrid');
+
+  // Show empty state if no items left
+  if (!myWishlist.length) {
+    grid.innerHTML = `
+      <div style="grid-column:1/-1;text-align:center;padding:3rem 2rem;color:var(--text-muted)">
+        <div style="font-size:3rem;margin-bottom:1rem">💔</div>
+        <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:var(--dark);margin-bottom:.5rem">Your wishlist is empty</h3>
+        <p style="margin-bottom:1.5rem">Explore destinations and save your favourites!</p>
+        <button class="btn-w btn-gold" onclick="switchPanel('destinations')">🌍 Explore Destinations</button>
+      </div>`;
+    return;
+  }
+
+  // Render each card with a working remove button
+  grid.innerHTML =
+    myWishlist.map((w, i) => `
+      <div class="wish-card">
+        <img src="${w.img}" alt="${w.name}" loading="lazy"/>
+        <div class="wish-overlay"></div>
+        <button class="wish-remove" onclick="removeWish(${i})" title="Remove from wishlist">✕</button>
+        <div class="wish-info">
+          <h4>${w.name}</h4>
+          <p>${w.tag} • ${w.price}</p>
+          <button class="wish-book-btn" onclick="bookDest('${w.name}')">Book Now →</button>
+        </div>
+      </div>`).join('') +
+    `<div class="wish-add-card" onclick="switchPanel('destinations')">
+      <div style="text-align:center;color:var(--text-muted)">
+        <div style="font-size:2rem;margin-bottom:.5rem">＋</div>
+        <p style="font-size:.85rem;font-weight:600">Add Destination</p>
+      </div>
+    </div>`;
+}
+
+// ✅ KEY FIX: actually removes card from array, saves, redraws
+function removeWish(index) {
+  const removed = myWishlist[index]?.name || 'Destination';
+  myWishlist.splice(index, 1);   // remove from array
+  saveWishlist();                 // save to localStorage
+  renderWishlist();               // redraw grid
+  showToast('💔 ' + removed + ' removed from wishlist');
+}
+
+// Render wishlist on page load
+renderWishlist();
+
+// DESTINATIONS
+const destinations = [
+  {name:'Maldives',          tag:'🏖️ Beach',    cat:'beach',    price:'₹1,20,000', img:'https://images.unsplash.com/photo-1573843981267-be1999ff37cd?w=600&q=80'},
+  {name:'Bali, Indonesia',   tag:'🌿 Tropical', cat:'beach',    price:'₹65,000',   img:'https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=600&q=80'},
+  {name:'Santorini, Greece', tag:'🇬🇷 Europe',  cat:'europe',   price:'₹1,50,000', img:'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=600&q=80'},
+  {name:'Kerala, India',     tag:'🌿 Cultural', cat:'cultural', price:'₹40,000',   img:'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=600&q=80'},
+  {name:'Rajasthan, India',  tag:'🏰 Heritage', cat:'cultural', price:'₹55,000',   img:'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=600&q=80'},
+  {name:'Leh-Ladakh',        tag:'🏔️ Mountain',cat:'mountain', price:'₹45,000',   img:'https://images.unsplash.com/photo-1625244724120-1fd1d34d00f6?w=600&q=80'},
+  {name:'Paris, France',     tag:'🇫🇷 Europe',  cat:'europe',   price:'₹1,80,000', img:'https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=600&q=80'},
+  {name:'Kenya Safari',      tag:'🐘 Wildlife', cat:'wildlife', price:'₹2,10,000', img:'https://images.unsplash.com/photo-1516426122078-c23e76319801?w=600&q=80'},
+];
+// ── Add to Wishlist from Destinations or Packages ──
+function addToWishlist(name, tag, price, img) {
+  const already = myWishlist.some(w => w.name === name);
+  if (already) {
+    showToast('⚠️ ' + name + ' is already in your wishlist!');
+    return;
+  }
+  myWishlist.push({ name, tag, price, img });
+  saveWishlist();
+  renderWishlist();
+  renderDests(document.querySelector('.cat-btn.active')?.dataset.cat || 'all');
+  showToast('❤️ ' + name + ' added to your wishlist!');
+}
+
+function renderDests(filter='all') {
+  const list = filter==='all' ? destinations : destinations.filter(d=>d.cat===filter);
+  document.getElementById('destGrid').innerHTML = list.map(d => {
+    const inWish = myWishlist.some(w => w.name === d.name);
+    return `
+    <div class="dest-card">
+      <img class="dest-img" src="${d.img}" alt="${d.name}" loading="lazy"/>
+      <div class="dest-body">
+        <div class="dest-name">${d.name}</div>
+        <div class="dest-tag">${d.tag}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:.4rem">
+          <div class="dest-price">From ${d.price}</div>
+          <div style="display:flex;gap:.35rem;align-items:center">
+            <button
+              onclick="addToWishlist('${d.name}','${d.tag}','${d.price}','${d.img}')"
+              title="${inWish ? 'Already in wishlist' : 'Add to wishlist'}"
+              style="background:${inWish?'#fee2e2':'#f0ece4'};color:${inWish?'#dc2626':'#7a6a55'};border:1.5px solid ${inWish?'#fca5a5':'#e8e0d0'};width:32px;height:32px;border-radius:50%;font-size:.95rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0"
+              ${inWish?'disabled':''}>
+              ${inWish ? '❤️' : '🤍'}
+            </button>
+            <button class="btn-w btn-gold" style="padding:.35rem .9rem;font-size:.78rem" onclick="bookDest('${d.name}')">Book →</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterDest(cat, btn) {
+  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  btn.dataset.cat = cat;
+  renderDests(cat);
+}
+function bookDest(name) {
+  document.getElementById('bkDest').value = name;
+  switchPanel('booking');
+  showToast('✅ ' + name + ' selected! Complete your booking below.');
+}
+renderDests();
+
+// PACKAGES
+const packages = [
+  {name:'Island Paradise',   dest:'Maldives',          days:'7 Days / 6 Nights', price:'₹1,20,000', badge:'Best Seller', img:'https://images.unsplash.com/photo-1573843981267-be1999ff37cd?w=600&q=80', inc:'Flights, Resort, All Meals, Water Sports'},
+  {name:'Bali Explorer',     dest:'Bali, Indonesia',   days:'6 Days / 5 Nights', price:'₹65,000',   badge:'Popular',     img:'https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=600&q=80', inc:'Flights, Hotel, Breakfast, City Tour'},
+  {name:'Greece Romance',    dest:'Santorini, Greece', days:'8 Days / 7 Nights', price:'₹1,50,000', badge:'Honeymoon',   img:'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=600&q=80', inc:'Flights, Villa, Candlelight Dinner'},
+  {name:'Kerala Backwaters', dest:'Kerala, India',     days:'5 Days / 4 Nights', price:'₹40,000',   badge:'Budget',      img:'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=600&q=80', inc:'Train, Houseboat Stay, All Meals'},
+  {name:'Royal Rajasthan',   dest:'Rajasthan, India',  days:'7 Days / 6 Nights', price:'₹55,000',   badge:'Heritage',    img:'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=600&q=80', inc:'Flight, Heritage Hotels, City Tours'},
+  {name:'Paris City Break',  dest:'Paris, France',     days:'6 Days / 5 Nights', price:'₹1,80,000', badge:'Premium',     img:'https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=600&q=80', inc:'Flights, 4★ Hotel, Eiffel Tour, Lunch'},
+];
+document.getElementById('pkgGrid').innerHTML = packages.map(p => {
+  const inWish = myWishlist.some(w => w.name === p.name);
+  return `
+  <div class="pkg-card">
+    <img class="pkg-img" src="${p.img}" alt="${p.name}" loading="lazy"/>
+    <div class="pkg-body">
+      <span class="pkg-badge">${p.badge}</span>
+      <div class="pkg-name">${p.name}</div>
+      <div style="font-size:.8rem;color:var(--text-muted);margin-bottom:.3rem">📍 ${p.dest} &nbsp;•&nbsp; 📅 ${p.days}</div>
+      <div style="font-size:.78rem;color:var(--text-muted)">✅ ${p.inc}</div>
+      <div class="pkg-footer">
+        <div class="pkg-price">${p.price}<span style="font-size:.72rem;font-weight:400;color:var(--text-muted)">/person</span></div>
+        <div style="display:flex;gap:.4rem;align-items:center">
+          <button
+            onclick="addToWishlist('${p.name}','📦 ${p.badge}','${p.price}','${p.img}')"
+            title="${inWish ? 'Already in wishlist' : 'Save to wishlist'}"
+            style="background:${inWish?'#fee2e2':'#f0ece4'};color:${inWish?'#dc2626':'#7a6a55'};border:1.5px solid ${inWish?'#fca5a5':'#e8e0d0'};width:32px;height:32px;border-radius:50%;font-size:.95rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s"
+            ${inWish?'disabled':''}>
+            ${inWish ? '❤️' : '🤍'}
+          </button>
+          <button class="btn-w btn-gold" style="padding:.4rem 1rem;font-size:.8rem" onclick="bookPkg('${p.dest}','${p.name}')">Book →</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}).join('');
+function bookPkg(dest, pkg) {
+  document.getElementById('bkDest').value = dest;
+  document.getElementById('bkPkg').value  = pkg;
+  switchPanel('booking');
+  showToast('✅ Package selected! Complete your booking below.');
+}
+
+// AI PLANNER
+async function getAIPlan() {
+  const dest = document.getElementById('aiDest').value.trim();
+  if (!dest) { showToast('⚠️ Please enter a destination!'); return; }
+  const budget=document.getElementById('aiBudget').value.trim(), days=document.getElementById('aiDays').value.trim();
+  const style=document.getElementById('aiStyle').value, notes=document.getElementById('aiNotes').value.trim();
+  const btn=document.getElementById('aiBtn'), res=document.getElementById('aiResult');
+  btn.textContent='⏳ Planning your trip…'; btn.disabled=true; res.style.display='none';
+  const prompt=`You are DreamRoute's AI travel planner. Create a detailed travel plan for:\nDestination: ${dest}\nDuration: ${days||'7'} days\nBudget: ₹${budget||'50000'}\nTravel Style: ${style||'General'}\nSpecial Requests: ${notes||'None'}\nGive a day-by-day itinerary with morning/afternoon/evening activities, food recommendations, estimated costs, and travel tips.`;
+  try {
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
+    const d=await r.json();
+    res.style.display='block';
+    res.innerHTML='<strong>✈️ Your AI Travel Plan</strong><br/><br/>'+(d.content?.map(c=>c.text||'').join('')||'Try again!').replace(/\n/g,'<br/>');
+  } catch(e) {
+    res.style.display='block';
+    res.innerHTML=`<strong>✈️ Sample Plan for ${dest}</strong><br/><br/><strong>Day 1:</strong> Arrival & check-in. Evening local dinner.<br/><strong>Day 2:</strong> Main attractions. Local market. Cultural show.<br/><strong>Day 3:</strong> Day trip. Sunset viewpoint.<br/><strong>Day 4:</strong> Adventure activity. Leisure evening.<br/><strong>Day 5:</strong> Relaxation. Shopping for souvenirs.<br/><strong>Day 6:</strong> Hidden gems. Farewell dinner.<br/><strong>Day 7:</strong> Checkout. Airport transfer.<br/><br/><em>💡 Tip: Book accommodations at least 2 weeks in advance for best rates!</em>`;
+  }
+  btn.textContent='🤖 Generate My Travel Plan'; btn.disabled=false;
+}
+
+// BOOKING
+let bkRating=0;
+async function submitBooking() {
+  const name=document.getElementById('bkName').value.trim(), email=document.getElementById('bkEmail').value.trim();
+  const phone=document.getElementById('bkPhone').value.trim(), dest=document.getElementById('bkDest').value;
+  const date=document.getElementById('bkDate').value, trav=document.getElementById('bkTrav').value;
+  const budg=document.getElementById('bkBudget').value, notes=document.getElementById('bkNotes').value.trim();
+  if (!name||!email||!dest||!date||!trav){showToast('⚠️ Please fill Name, Email, Destination, Date and Travelers!');return;}
+  const btn=document.getElementById('bkBtn'); btn.textContent='⏳ Confirming…'; btn.disabled=true;
+  try {
+    const res=await fetch(API+'/bookings/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({full_name:name,email,phone,destination:dest,travel_date:date,people:parseInt(trav),budget_inr:parseFloat(budg||0),special_requests:notes,status:'pending'})});
+    const r=await res.json();
+    document.getElementById('bkSuccessMsg').textContent=r.success?`Booking for ${dest} confirmed! We'll contact you at ${email} within 2 hours.`:`Booking for ${dest} saved! Start Django to sync to database.`;
+  } catch(e){document.getElementById('bkSuccessMsg').textContent=`Booking for ${dest} saved locally. Start Django server to sync.`;}
+  document.getElementById('bkFormWrap').style.display='none';
+  document.getElementById('bkSuccess').style.display='block';
+  btn.textContent='Confirm Booking →'; btn.disabled=false;
+  window.scrollTo({top:0,behavior:'smooth'}); loadMyBookings();
+}
+function resetBooking() {
+  document.getElementById('bkSuccess').style.display='none';
+  document.getElementById('bkFormWrap').style.display='block';
+  ['bkDest','bkDate','bkTrav','bkBudget','bkPkg','bkNotes','bkPhone'].forEach(id=>document.getElementById(id).value='');
+}
+
+// REVIEWS
+let rvRating=0;
+function setRating(n){rvRating=n;document.querySelectorAll('.star-btn').forEach((b,i)=>b.classList.toggle('lit',i<n));}
+async function submitReview() {
+  const name=document.getElementById('rvName').value.trim(), dest=document.getElementById('rvDest').value.trim(), text=document.getElementById('rvText').value.trim();
+  if (!name||!dest||!text||!rvRating){showToast('⚠️ Please fill all fields and select a rating!');return;}
+  const btn=document.getElementById('rvBtn'); btn.textContent='⏳ Submitting…'; btn.disabled=true;
+  try{await fetch(API+'/reviews/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,destination:dest,email:session?.email||'',review_text:text,rating:rvRating})});}catch(e){}
+  document.getElementById('rvFormWrap').style.display='none';
+  document.getElementById('rvSuccess').style.display='block';
+  loadReviews();
+  btn.textContent='Submit Review ★'; btn.disabled=false;
+  document.getElementById('myReviews').textContent=parseInt(document.getElementById('myReviews').textContent||0)+1;
+}
+function writeAnotherReview() {
+  document.getElementById('rvSuccess').style.display='none';
+  document.getElementById('rvFormWrap').style.display='block';
+  ['rvName','rvDest','rvEmail','rvText'].forEach(id=>document.getElementById(id).value='');
+  setRating(0);
+}
+const sampleReviews=[
+  {name:'Priya S.',  destination:'Maldives',         rating:5, review_text:'Absolutely breathtaking! DreamRoute made everything seamless — from booking to check-in. Highly recommended!'},
+  {name:'Rahul M.',  destination:'Kerala',            rating:5, review_text:'The houseboat experience was magical. Great service and very responsive team. Will book again!'},
+  {name:'Ananya K.', destination:'Santorini, Greece', rating:4, review_text:'Beautiful trip! Loved the sunset views. Everything was well organized. Small delay at airport but overall excellent.'},
+];
+async function loadReviews() {
+  let reviews=sampleReviews;
+  try{const res=await fetch(API+'/reviews/');const d=await res.json();if(d.success&&d.data.length)reviews=d.data;}catch(e){}
+  document.getElementById('rvGrid').innerHTML=reviews.map(r=>`
+    <div class="rv-card">
+      <div class="rv-stars">${'★'.repeat(r.rating||5)}${'☆'.repeat(5-(r.rating||5))}</div>
+      <p class="rv-text">"${r.review_text||r.text||''}"</p>
+      <div class="rv-author">— ${r.name||'Anonymous'} &nbsp;•&nbsp; ${r.destination||''}</div>
+    </div>`).join('');
+}
+loadReviews();
+
+// PANEL SWITCHER
+const PANELS=['overview','mybookings','wishlist','profile','destinations','packages','ai','booking','reviews'];
+function switchPanel(name) {
+  PANELS.forEach(p=>{const el=document.getElementById('panel-'+p);if(el)el.classList.remove('active');});
+  const t=document.getElementById('panel-'+name);if(t)t.classList.add('active');
+  document.querySelectorAll('.sidebar-link').forEach(l=>l.classList.remove('active'));
+  const sb=document.getElementById('sb-'+name);if(sb)sb.classList.add('active');
+  document.querySelectorAll('.topbar-nav button').forEach(b=>b.classList.remove('active'));
+  const nb=document.getElementById('nav-'+name);if(nb)nb.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// PROFILE
+function saveProfile() {
+  const updated={...session,name:(document.getElementById('pfFirst').value+' '+document.getElementById('pfLast').value).trim(),email:document.getElementById('pfEmail').value};
+  localStorage.setItem('wl_session',JSON.stringify(updated));
+  showToast('✅ Profile saved successfully!');
+}
+
+// LOGOUT
+function logout(){localStorage.removeItem('wl_session');window.location.href='login.html';}
+
+// TOAST
+let tt;
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3200);}
+</script>
+</body>
+</html>

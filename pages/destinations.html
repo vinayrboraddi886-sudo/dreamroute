@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Destinations — DreamRoute</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link rel="stylesheet" href="/css/style.css"/>
+  <style>
+    :root{--gold:#c9a96e;--gold-light:#e8d5a8;--gold-dark:#a07e4a;--cream:#faf7f2;--dark:#1a1209;--text:#3d2e1a;--text-muted:#7a6a55;--border:#e8e0d0;--radius:20px;--shadow:0 8px 40px rgba(26,18,9,.1);--tr:all .35s cubic-bezier(.4,0,.2,1)}
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{font-family:'DM Sans',sans-serif;background:#0e0b06;color:var(--text);overflow-x:hidden}
+    h1,h2,h3,h4{font-family:'Cormorant Garamond',serif;line-height:1.15}
+    em{font-family:'Playfair Display',serif;font-style:italic}
+    a{text-decoration:none;color:inherit}
+
+    /* NAV */
+    .navbar{position:fixed;top:0;left:0;right:0;z-index:1000;padding:1.2rem 0;transition:var(--tr)}
+    .navbar.scrolled{background:rgba(14,11,6,.97);backdrop-filter:blur(20px);padding:.75rem 0;box-shadow:0 4px 30px rgba(0,0,0,.4)}
+    .nav-inner{max-width:1240px;margin:0 auto;padding:0 2rem;display:flex;align-items:center;gap:2rem}
+    .nav-logo{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:600;color:var(--gold);letter-spacing:.12em}
+    .nav-links{display:flex;list-style:none;gap:1.75rem;flex:1;justify-content:center}
+    .nav-links a{color:rgba(255,255,255,.75);font-size:.88rem;letter-spacing:.04em;transition:color .2s}
+    .nav-links a:hover,.nav-links a.active{color:var(--gold)}
+    .nav-actions{display:flex;gap:.75rem}
+    .btn-gold{background:var(--gold);color:var(--dark);border:none;padding:.75rem 1.75rem;border-radius:50px;font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:600;cursor:pointer;transition:var(--tr);display:inline-block}
+    .btn-gold:hover{background:var(--gold-light);transform:translateY(-2px)}
+    .hamburger{display:none;background:none;border:none;cursor:pointer;flex-direction:column;gap:5px}
+    .hamburger span{display:block;width:22px;height:2px;background:white;border-radius:2px}
+
+    /* HERO */
+    .page-hero{position:relative;height:55vh;min-height:380px;display:flex;align-items:flex-end;justify-content:flex-start;overflow:hidden}
+    .hero-bg-img{position:absolute;inset:0;background-image:url('https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=1800&q=90');background-size:cover;background-position:center 40%;animation:kb 18s infinite alternate}
+    @keyframes kb{from{transform:scale(1)}to{transform:scale(1.06)}}
+    .hero-grad{position:absolute;inset:0;background:linear-gradient(120deg,rgba(10,7,3,.85) 0%,rgba(10,7,3,.4) 60%,transparent 100%)}
+    .hero-text{position:relative;z-index:2;padding:0 0 4rem 5vw;animation:fu .8s ease}
+    @keyframes fu{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+    .hero-eyebrow{font-size:.72rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:1rem}
+    .hero-title{font-size:clamp(3rem,6vw,5.5rem);color:white;line-height:1.05;margin-bottom:1rem}
+    .hero-title em{color:var(--gold-light)}
+    .hero-sub{font-size:1rem;color:rgba(255,255,255,.6);max-width:400px;line-height:1.7}
+
+    /* FILTER */
+    .filter-wrap{background:rgba(20,15,8,.95);border-bottom:1px solid rgba(201,169,110,.12);position:sticky;top:64px;z-index:100;backdrop-filter:blur(20px)}
+    .filter-inner{max-width:1240px;margin:0 auto;padding:1rem 2rem;display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+    .f-label{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-right:.25rem}
+    .fbtn{background:rgba(255,255,255,.06);color:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.1);padding:.5rem 1.1rem;border-radius:30px;font-family:'DM Sans',sans-serif;font-size:.82rem;cursor:pointer;transition:var(--tr)}
+    .fbtn:hover{border-color:var(--gold);color:var(--gold)}
+    .fbtn.active{background:var(--gold);color:var(--dark);border-color:var(--gold);font-weight:600}
+    .results-info{margin-left:auto;font-size:.82rem;color:rgba(255,255,255,.35)}
+
+    /* MAIN WRAP */
+    .destinations-wrap{max-width:1240px;margin:0 auto;padding:4rem 2rem 6rem}
+
+    /* DEST BLOCK */
+    .dest-block{margin-bottom:5rem;animation:fu .6s ease both}
+    .dest-block.hidden{display:none}
+
+    /* MAIN CARD */
+    .dest-main-card{position:relative;border-radius:var(--radius);overflow:hidden;height:480px;cursor:pointer}
+    .dest-main-card img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.4,0,.2,1)}
+    .dest-main-card:hover img{transform:scale(1.05)}
+    .dest-main-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(10,7,3,.9) 0%,rgba(10,7,3,.3) 50%,transparent 100%);transition:var(--tr)}
+    .dest-main-card:hover .dest-main-overlay{background:linear-gradient(to top,rgba(10,7,3,.95) 0%,rgba(10,7,3,.4) 55%,transparent 100%)}
+    .dest-main-content{position:absolute;bottom:0;left:0;right:0;padding:2.5rem;display:flex;align-items:flex-end;justify-content:space-between;gap:1.5rem}
+    .dest-flag{font-size:2.5rem;margin-bottom:.5rem;display:block}
+    .dest-main-name{font-size:clamp(2.5rem,4vw,3.5rem);color:white;margin-bottom:.4rem}
+    .dest-main-tagline{font-size:.9rem;color:rgba(255,255,255,.65);max-width:420px;line-height:1.6}
+    .dest-main-meta{display:flex;gap:.6rem;margin-top:1rem;flex-wrap:wrap}
+    .dest-meta-pill{background:rgba(201,169,110,.2);border:1px solid rgba(201,169,110,.3);color:var(--gold-light);font-size:.75rem;padding:.3rem .85rem;border-radius:30px;font-weight:500}
+    .dest-expand-btn{background:var(--gold);color:var(--dark);border:none;padding:.85rem 1.75rem;border-radius:50px;font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:var(--tr);display:flex;align-items:center;gap:.5rem}
+    .dest-expand-btn:hover{background:var(--gold-light);transform:translateY(-2px)}
+    .expand-arrow{display:inline-block;transition:transform .3s ease;font-style:normal}
+    .dest-block.open .expand-arrow{transform:rotate(180deg)}
+
+    /* SUB GRID */
+    .sub-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:1rem;max-height:0;overflow:hidden;transition:max-height .6s cubic-bezier(.4,0,.2,1),opacity .4s ease;opacity:0}
+    .dest-block.open .sub-grid{max-height:500px;opacity:1}
+    .sub-card{position:relative;border-radius:14px;overflow:hidden;cursor:pointer;aspect-ratio:4/5}
+    .sub-card img{width:100%;height:100%;object-fit:cover;transition:transform .6s ease}
+    .sub-card:hover img{transform:scale(1.1)}
+    .sub-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(10,7,3,.88) 0%,rgba(10,7,3,.1) 55%);transition:var(--tr)}
+    .sub-card:hover .sub-overlay{background:linear-gradient(to top,rgba(10,7,3,.92) 0%,rgba(10,7,3,.25) 60%)}
+    .sub-info{position:absolute;bottom:0;left:0;right:0;padding:1.25rem;color:white}
+    .sub-num{font-size:.7rem;color:var(--gold);font-weight:600;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.3rem}
+    .sub-name{font-size:1.1rem;margin-bottom:.3rem}
+    .sub-desc{font-size:.78rem;color:rgba(255,255,255,.55);line-height:1.5}
+    .sub-hover-btn{position:absolute;top:1rem;right:1rem;background:rgba(201,169,110,.9);color:var(--dark);border:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.9rem;cursor:pointer;opacity:0;transition:var(--tr);text-decoration:none;font-weight:700}
+    .sub-card:hover .sub-hover-btn{opacity:1;transform:scale(1.1)}
+
+    /* MODAL */
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:2000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(10px);padding:2rem}
+    .modal-overlay.open{display:flex}
+    .modal-box{background:#1a1209;border:1px solid rgba(201,169,110,.15);border-radius:var(--radius);width:min(700px,100%);max-height:90vh;overflow-y:auto;position:relative;animation:mi .3s ease}
+    @keyframes mi{from{opacity:0;transform:scale(.95) translateY(20px)}to{opacity:1;transform:none}}
+    .modal-img{width:100%;height:300px;object-fit:cover}
+    .modal-body{padding:2rem}
+    .modal-flag{font-size:2rem;margin-bottom:.5rem}
+    .modal-title{font-size:2rem;color:var(--cream);margin-bottom:.5rem}
+    .modal-subtitle{font-size:.9rem;color:var(--gold);margin-bottom:1rem;font-weight:600}
+    .modal-desc{font-size:.9rem;color:rgba(255,255,255,.62);line-height:1.8;margin-bottom:1.5rem}
+    .modal-close-btn{position:absolute;top:1rem;right:1rem;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.15);color:white;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1rem;transition:var(--tr)}
+    .modal-close-btn:hover{background:rgba(201,169,110,.3)}
+    .modal-actions{display:flex;gap:.75rem;flex-wrap:wrap}
+    .btn-book{background:var(--gold);color:var(--dark);border:none;padding:.85rem 2rem;border-radius:50px;font-family:'DM Sans',sans-serif;font-weight:700;font-size:.9rem;cursor:pointer;text-decoration:none;transition:var(--tr)}
+    .btn-book:hover{background:var(--gold-light)}
+    .btn-outline-w{background:transparent;color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.2);padding:.85rem 2rem;border-radius:50px;font-family:'DM Sans',sans-serif;font-size:.9rem;cursor:pointer;text-decoration:none;transition:var(--tr)}
+    .btn-outline-w:hover{border-color:var(--gold);color:var(--gold)}
+
+    /* TOAST */
+    .toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(100px);background:var(--dark);color:white;padding:.9rem 2rem;border-radius:50px;font-size:.9rem;z-index:9999;transition:transform .4s cubic-bezier(.34,1.56,.64,1);white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.3);border-left:3px solid var(--gold)}
+    .toast.show{transform:translateX(-50%) translateY(0)}
+
+    /* FOOTER */
+    .footer{background:#080602;padding:3rem 0 2rem;border-top:1px solid rgba(255,255,255,.06)}
+    .footer-inner{max-width:1240px;margin:0 auto;padding:0 2rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+    .footer-logo{font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--gold);letter-spacing:.12em}
+    .footer-links{display:flex;gap:1.5rem;flex-wrap:wrap}
+    .footer-links a{color:rgba(255,255,255,.4);text-decoration:none;font-size:.85rem;transition:color .2s}
+    .footer-links a:hover{color:var(--gold)}
+
+    /* RESPONSIVE */
+    @media(max-width:1024px){.sub-grid{grid-template-columns:repeat(2,1fr)}.dest-block.open .sub-grid{max-height:900px}}
+    @media(max-width:768px){.nav-links,.nav-actions{display:none}.hamburger{display:flex}.dest-main-card{height:360px}.dest-main-content{flex-direction:column;align-items:flex-start}.dest-expand-btn{width:100%;justify-content:center}.sub-grid{grid-template-columns:repeat(2,1fr)}.dest-block.open .sub-grid{max-height:900px}}
+    @media(max-width:480px){.dest-main-card{height:300px}.hero-title{font-size:2.5rem}}
+  </style>
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="../index.html" class="nav-logo">DreamRoute</a>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="destinations.html" class="active">Destinations</a></li>
+      <li><a href="packages.html">Packages</a></li>
+      <li><a href="ai-planner.html">AI Planner</a></li>
+      <li><a href="booking.html">Book Now</a></li>
+      <li><a href="reviews.html">Reviews</a></li>
+
+    </ul>
+    <div class="nav-actions"><a href="booking.html" class="btn-gold">Book Now</a></div>
+    <button class="hamburger" onclick="document.querySelector('.nav-links').classList.toggle('open')"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <div class="hero-bg-img"></div>
+  <div class="hero-grad"></div>
+  <div class="hero-text">
+    <p class="hero-eyebrow">✦ Curated by DreamRoute</p>
+    <h1 class="hero-title">World's Most<br/><em>Iconic</em> Destinations</h1>
+    <p class="hero-sub">From the romance of Paris to the sands of Dubai — discover the places that define travel.</p>
+  </div>
+</div>
+
+<div class="filter-wrap">
+  <div class="filter-inner">
+    <span class="f-label">Filter:</span>
+    <button class="fbtn active" onclick="filterDest('all',this)">🌍 All</button>
+    <button class="fbtn" onclick="filterDest('europe',this)">🇪🇺 Europe</button>
+    <button class="fbtn" onclick="filterDest('asia',this)">🌏 Asia</button>
+    <button class="fbtn" onclick="filterDest('middleeast',this)">🌅 Middle East</button>
+    <span class="results-info" id="resultsInfo">5 destinations</span>
+  </div>
+</div>
+
+<div class="destinations-wrap">
+
+  <!-- PARIS -->
+  <div class="dest-block" data-region="europe" id="dest-paris">
+    <div class="dest-main-card" onclick="toggleDest('paris')">
+      <img src="https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=1600&q=90" alt="Paris"/>
+      <div class="dest-main-overlay"></div>
+      <div class="dest-main-content">
+        <div>
+          <span class="dest-flag">🇫🇷</span>
+          <h2 class="dest-main-name">Paris</h2>
+          <p class="dest-main-tagline">The City of Love — iconic landmarks, world-class art, haute couture fashion, and the most romantic atmosphere on Earth.</p>
+          <div class="dest-main-meta">
+            <span class="dest-meta-pill">🏛️ Cultural</span><span class="dest-meta-pill">🍷 Food & Wine</span><span class="dest-meta-pill">💎 Luxury</span><span class="dest-meta-pill">from $1,299</span>
+          </div>
+        </div>
+        <button class="dest-expand-btn" onclick="event.stopPropagation();toggleDest('paris')">Explore Paris <em class="expand-arrow" id="arrow-paris">▾</em></button>
+      </div>
+    </div>
+    <div class="sub-grid" id="sub-paris">
+      <div class="sub-card" onclick="openModal('eiffel')"><img src="https://images.unsplash.com/photo-1543349689-9a4d426bee8e?w=600&q=85" alt="Eiffel Tower"/><div class="sub-overlay"></div><a class="sub-hover-btn" href="booking.html">→</a><div class="sub-info"><div class="sub-num">01 · Paris</div><h4 class="sub-name">Eiffel Tower</h4><p class="sub-desc">The most iconic symbol of Paris and a must-visit panoramic viewpoint.</p></div></div>
+      <div class="sub-card" onclick="openModal('louvre')"><img src="https://images.unsplash.com/photo-1565099824688-e93eb20fe622?w=600&q=85" alt="Louvre"/><div class="sub-overlay"></div><a class="sub-hover-btn" href="booking.html">→</a><div class="sub-info"><div class="sub-num">02 · Paris</div><h4 class="sub-name">Louvre Museum</h4><p class="sub-desc">Home to world-famous artworks including the legendary Mona Lisa.</p></div></div>
+      <div class="sub-card" onclick="openModal('montmartre')"><img src="https://images.unsplash.com/photo-1551634979-2b11f8c218da?w=600&q=85" alt="Montmartre"/><div class="sub-overlay"></div><a class="sub-hover-btn" href="booking.html">→</a><div class="sub-info"><div class="sub-num">03 · Paris</div><h4 class="sub-name">Montmartre</h4><p class="sub-desc">A charming artistic hilltop area with street artists and romantic cafés.</p></div></div>
+      <div class="sub-card" onclick="openModal('notredame')"><img src="https://images.unsplash.com/photo-1520939817895-060bdaf4fe1b?w=600&q=85" alt="Notre-Dame"/><div class="sub-overlay"></div><a class="sub-hover-btn" href="booking.html">→</a><div class="sub-info"><div class="sub-num">04 · Paris</div><h4 class="sub-name">Notre-Dame Cathedral</h4><p class="sub-desc">A historic Gothic cathedral famous for architecture and deep history.</p></div></div>
+    </div>
+  </div>
+
+  <!-- DUBAI -->
+  <div class="dest-block" data-region="middleeast" id="dest-dubai">
+    <div class="dest-main-card" onclick="toggleDest('dubai')">
+      <img src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1600&q=90" alt="Dubai"/>
+      <div class="dest-main-overlay"></div>
+      <div class="dest-main-content">
+        <div>
+          <span class="dest-flag">🇦🇪</span>
+          <h2 class="dest-main-name">Dubai</h2>
+          <p class="dest-main-tagline">A global luxury capital — futuristic skylines, world-record architecture, golden deserts, and ultra-luxury experiences.</p>
+          <div class="dest-main-meta">
+            <span class="dest-meta-pill">💎 Luxury</span><span class="dest-meta-pill">🏙️ Modern</span><span class="dest-meta-pill">🏖️ Beach</span><span class="dest-meta-pill">from $1,599</span>
+          </div>
+        </div>
+        <button class="dest-expand-btn" onclick="event.stopPropagation();toggleDest('dubai')">Explore Dubai <em class="expand-arrow" id="arrow-dubai">▾</em></button>
+      </div>
+    </div>
+    <div class="sub-grid" id="sub-dubai">
+      <div class="sub-card" onclick="openModal('burj')"><img src="https://images.unsplash.com/photo-1518684079-3c830dcef090?w=600&q=85" alt="Burj Khalifa"/><div class="sub-overlay"></div><a class="sub-hover-btn" href="booking.html">→</a><div class="sub-info"><div class="sub-num">01 · Dubai</div><h4 class="sub-name">Burj Khalifa</h4><p class="sub-desc">The world's tallest building with breathtaking observation decks.</p></div></div>
+      <div class="sub-card" onclick="openModal('palm')"><img src="https://images.unsplash.com/photo-1546412414-8035e1776c9a?w=600&q=85" alt="Palm Jumeirah"/><div class="sub-overlay"></div><a class="sub-hover-btn" href="booking.html">→</a><div class="sub-info"><div class="sub-num">02 · Dubai</div><h4 class="sub-name">Palm Jumeirah</h4><p class="sub-desc">A palm-shaped island of luxury resorts, beaches and fine dining.</p></div></div>
+      <div class="sub-card" onclick="openModal('dubaimall')"><img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=600&q=85" alt="Dubai Mall"/><div class="sub-overlay"></div><a class="sub-hover-btn" href="booking.html">→</a><div class="sub-info"><div class="sub-num">03 · Dubai</div><h4 class="sub-name">Dubai Mall</h4><p class="sub-desc">One of the world's largest malls with aquarium and entertainment.</p></div></div>
+      <div class="sub-card" onclick="openModal('desertsafari')"><img src="https://images.unsplash.com/photo-1451337516015-6b6e9a44a8a3?w=600&q=85" alt="Desert Safari"/><div class="sub-overlay"></div><a class="sub-hover-btn" href="booking.html">→</a><div class="sub-info"><div class="sub-num">04 · Dubai</div><h4 class="sub-name">Desert Safari</h4><p class="sub-desc">Dune bashing, camel rides, and authentic Bedouin cultural shows.</p></div></div>
+    </div>
+  </div>
+
+  <!-- GOA -->
+  <div class="dest-block" data-region="asia" id="dest-goa">
+    <div class="dest-main-card" onclick="toggleDest('goa')">
+      <img src="https://images.unsplash.com/photo-1614082242765-7c98ca0f3df3?w=1600&q=90" alt="Goa"/>
+      <div class="dest-main-overlay"></div>
+      <div class="dest-main-content">
+        <div>
+          <span class="dest-flag">🇮🇳</span>
+          <h2 class="dest-main-name">Goa</h2>
+          <p class="dest-main-tagline">India's sun-soaked paradise — vibrant nightlife, Portuguese colonial heritage, golden beaches and fresh seafood.</p>
+          <div class="dest-main-meta">
+            <span class="dest-meta-pill">🏖️ Beach</span><span class="dest-meta-pill">🏛️ Heritage</span><span class="dest-meta-pill">🎉 Nightlife</span><span class="dest-meta-pill">from $499</span>
+          </div>
+        </div>
+        <button class="dest-expand-btn" onclick="event.stopPropagation();toggleDest('goa')">Explore Goa <em class="expand-arrow" id="arrow-goa">▾</em></button>
+      </div>
+    </div>
+    <div class="sub-grid" id="sub-goa">
+      <div class="sub-card" onclick="openModal('baga')"><img src="https://images.unsplash.com/photo-1567157577867-05ccb1388e66?w=600&q=85" alt="Baga Beach"/><div class="sub-overlay"></div><a class="sub-hover-btn" href="booking.html">→</a><div class="sub-info"><div class="sub-num">01 · Goa</div><h4 class="sub-name">Baga Beach</h4><p class="sub-desc">Famous for lively nightlife, beach shacks and thrilling water sports.</p></div></div>
+      <div class="sub-card" onclick="openModal('calangute')"><img src="https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=600&q=85" alt="Calangute"/><div class="sub-overlay"></div><a class="sub-hover-btn" href="booking.html">→</a><div class="sub-info"><div class="sub-num">02 · Goa</div><h4 class="sub-name">Calangute Beach</h4><p class="sub-desc">The Queen of Goa's beaches — largest and most popular stretch.</p></div></div>
+      <div class="sub-card" onclick="openModal('anjuna')"><img src="https://images.unsplash.com/photo-1580674285054-bed31e145f59?w=600&q=85" alt="Anjuna"/><div class="sub-overlay"></div><a class="sub-hover-btn" href="booking.html">→</a><div class="sub-info"><div class="sub-num">03 · Goa</div><h4 class="sub-name">Anjuna Beach</h4><p class="sub-desc">Famous for colourful flea markets and legendary beach parties.</p></div></div>
+      <div class="sub-card" onclick="openModal('oldgoa')"><img src="https://images.unsplash.com/photo-1590077428593-a55bb07c4665?w=600&q=85" alt="Old Goa"/><div class="sub-overlay"></div><a class="sub-hover-btn" href="booking.html">→</a><div class="sub-info"><div class="sub-num">04 · Goa</div><h4 class="sub-name">Old Goa</h4><p class="sub-desc">UNESCO heritage Portuguese churches and colonial architecture.</p></div></div>
+    </div>
+  </div>
+
+  <!-- TOKYO -->
+  <div class="dest-block" data-region="asia" id="dest-tokyo">
+    <div class="dest-main-card" onclick="toggleDest('tokyo')">
+      <img src="https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=1600&q=90" alt="Tokyo"/>
+      <div class="dest-main-overlay"></div>
+      <div class="dest-main-content">
+        <div>
+          <span class="dest-flag">🇯🇵</span>
+          <h2 class="dest-main-name">Tokyo</h2>
+          <p class="dest-main-tagline">Where ancient tradition meets hyper-modern innovation — neon lights, anime culture, world-class cuisine, and serene temples.</p>
+          <div class="dest-main-meta">
+            <span class="dest-meta-pill">🏛️ Cultural</span><span class="dest-meta-pill">🍣 Food</span><span class="dest-meta-pill">🌸 Nature</span><span class="dest-meta-pill">from $1,499</span>
+          </div>
+        </div>
+        <button class="dest-expand-btn" onclick="event.stopPropagation();toggleDest('tokyo')">Explore Tokyo <em class="expand-arrow" id="arrow-tokyo">▾</em></button>
+      </div>
+    </div>
+    <div class="sub-grid" id="sub-tokyo">
+      <div class="sub-card" onclick="openModal('shibuya')"><img src="https://images.unsplash.com/photo-1542051841857-5f90071e7989?w=600&q=85" alt="Shibuya"/><div class="sub-overlay"></div><a class="sub-hover-btn" href="booking.html">→</a><div class="sub-info"><div class="sub-num">01 · Tokyo</div><h4 class="sub-name">Shibuya</h4><p class="sub-desc">The world's busiest pedestrian crossing and Tokyo's entertainment hub.</p></div></div>
+      <div class="sub-card" onclick="openModal('shinjuku')"><img src="https://images.unsplash.com/photo-1513407030348-c983a97b98d8?w=600&q=85" alt="Shinjuku"/><div class="sub-overlay"></div><a class="sub-hover-btn" href="booking.html">→</a><div class="sub-info"><div class="sub-num">02 · Tokyo</div><h4 class="sub-name">Shinjuku</h4><p class="sub-desc">Neon-lit skyscrapers, Golden Gai bars, and world-class shopping.</p></div></div>
+      <div class="sub-card" onclick="openModal('akihabara')"><img src="https://images.unsplash.com/photo-1601814933824-fd0b574dd592?w=600&q=85" alt="Akihabara"/><div class="sub-overlay"></div><a class="sub-hover-btn" href="booking.html">→</a><div class="sub-info"><div class="sub-num">03 · Tokyo</div><h4 class="sub-name">Akihabara</h4><p class="sub-desc">The global epicentre of anime, manga, gaming and tech culture.</p></div></div>
+      <div class="sub-card" onclick="openModal('sensoji')"><img src="https://images.unsplash.com/photo-1478436127897-769e1b3f0f36?w=600&q=85" alt="Senso-ji"/><div class="sub-overlay"></div><a class="sub-hover-btn" href="booking.html">→</a><div class="sub-info"><div class="sub-num">04 · Tokyo</div><h4 class="sub-name">Senso-ji Temple</h4><p class="sub-desc">Tokyo's oldest and most revered Buddhist temple in Asakusa.</p></div></div>
+    </div>
+  </div>
+
+  <!-- ROME -->
+  <div class="dest-block" data-region="europe" id="dest-rome">
+    <div class="dest-main-card" onclick="toggleDest('rome')">
+      <img src="https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=1600&q=90" alt="Rome"/>
+      <div class="dest-main-overlay"></div>
+      <div class="dest-main-content">
+        <div>
+          <span class="dest-flag">🇮🇹</span>
+          <h2 class="dest-main-name">Rome</h2>
+          <p class="dest-main-tagline">The Eternal City — 2,000 years of history, ancient monuments, Renaissance masterpieces, and the world's finest pasta.</p>
+          <div class="dest-main-meta">
+            <span class="dest-meta-pill">🏛️ Ancient History</span><span class="dest-meta-pill">🍝 Food</span><span class="dest-meta-pill">🎨 Art</span><span class="dest-meta-pill">from $1,099</span>
+          </div>
+        </div>
+        <button class="dest-expand-btn" onclick="event.stopPropagation();toggleDest('rome')">Explore Rome <em class="expand-arrow" id="arrow-rome">▾</em></button>
+      </div>
+    </div>
+    <div class="sub-grid" id="sub-rome">
+      <div class="sub-card" onclick="openModal('colosseum')"><img src="https://images.unsplash.com/photo-1552432552-06c0b0a94dda?w=600&q=85" alt="Colosseum"/><div class="sub-overlay"></div><a class="sub-hover-btn" href="booking.html">→</a><div class="sub-info"><div class="sub-num">01 · Rome</div><h4 class="sub-name">Colosseum</h4><p class="sub-desc">The most famous ancient Roman arena — a monument to human ambition.</p></div></div>
+      <div class="sub-card" onclick="openModal('vatican')"><img src="https://images.unsplash.com/photo-1531572753322-ad063cecc140?w=600&q=85" alt="Vatican"/><div class="sub-overlay"></div><a class="sub-hover-btn" href="booking.html">→</a><div class="sub-info"><div class="sub-num">02 · Rome</div><h4 class="sub-name">Vatican City</h4><p class="sub-desc">The world's smallest nation and home to the Sistine Chapel.</p></div></div>
+      <div class="sub-card" onclick="openModal('trevi')"><img src="https://images.unsplash.com/photo-1555992828-ca4dbe41d294?w=600&q=85" alt="Trevi Fountain"/><div class="sub-overlay"></div><a class="sub-hover-btn" href="booking.html">→</a><div class="sub-info"><div class="sub-num">03 · Rome</div><h4 class="sub-name">Trevi Fountain</h4><p class="sub-desc">Rome's legendary baroque fountain — toss a coin to ensure your return.</p></div></div>
+      <div class="sub-card" onclick="openModal('pantheon')"><img src="https://images.unsplash.com/photo-1515542622106-78bda8ba0e5b?w=600&q=85" alt="Pantheon"/><div class="sub-overlay"></div><a class="sub-hover-btn" href="booking.html">→</a><div class="sub-info"><div class="sub-num">04 · Rome</div><h4 class="sub-name">Pantheon</h4><p class="sub-desc">A remarkably preserved ancient temple with Rome's most perfect dome.</p></div></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="detailModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <button class="modal-close-btn" onclick="closeModal()">✕</button>
+    <img id="modalImg" class="modal-img" src="" alt=""/>
+    <div class="modal-body">
+      <div class="modal-flag" id="modalFlag"></div>
+      <h2 class="modal-title" id="modalTitle"></h2>
+      <p class="modal-subtitle" id="modalSubtitle"></p>
+      <p class="modal-desc" id="modalDesc"></p>
+      <div class="modal-actions">
+        <a href="booking.html" class="btn-book">Book This Experience →</a>
+        <a href="packages.html" class="btn-outline-w">View Packages</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-logo">DreamRoute</div>
+    <div class="footer-links">
+      <a href="../index.html">Home</a><a href="packages.html">Packages</a><a href="booking.html">Book Now</a><a href="reviews.html">Reviews</a><a href="admin.html">Admin</a>
+    </div>
+    <p style="font-size:.8rem;color:rgba(255,255,255,.3)">© 2026 DreamRoute</p>
+  </div>
+</footer>
+
+<script>
+window.addEventListener('scroll',()=>document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>50));
+
+const open=new Set();
+function toggleDest(id){
+  const b=document.getElementById('dest-'+id);
+  open.has(id)?(open.delete(id),b.classList.remove('open')):(open.add(id),b.classList.add('open'));
+}
+
+function filterDest(r,btn){
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  let c=0;
+  document.querySelectorAll('.dest-block').forEach(b=>{
+    const show=r==='all'||b.dataset.region===r;
+    b.classList.toggle('hidden',!show);
+    if(show)c++;
+  });
+  document.getElementById('resultsInfo').textContent=c+' destination'+(c!==1?'s':'');
+}
+
+const MD={
+  eiffel:{flag:'🇫🇷',title:'Eiffel Tower',sub:'Paris, France',img:'https://images.unsplash.com/photo-1543349689-9a4d426bee8e?w=900&q=90',desc:'The iron lady of Paris stands 330 metres tall and offers unparalleled panoramic views across the City of Light. Built in 1889 for the World Fair, it remains the most visited paid monument on Earth. Visit at dusk to witness the iconic nightly sparkling light show.'},
+  louvre:{flag:'🇫🇷',title:'Louvre Museum',sub:'Paris, France',img:'https://images.unsplash.com/photo-1565099824688-e93eb20fe622?w=900&q=90',desc:"The world's largest art museum and home to nearly 35,000 works including the Mona Lisa, Venus de Milo, and the Winged Victory. The iconic glass pyramid entrance is itself a masterpiece of modern architecture designed by I.M. Pei."},
+  montmartre:{flag:'🇫🇷',title:'Montmartre',sub:'Paris, France',img:'https://images.unsplash.com/photo-1551634979-2b11f8c218da?w=900&q=90',desc:"Paris's bohemian hilltop village, once home to Picasso, Van Gogh, and Monet. Wander cobblestone streets, watch street artists at Place du Tertre, sip wine at a pavement café, and enjoy sweeping views from the steps of Sacré-Cœur Basilica."},
+  notredame:{flag:'🇫🇷',title:'Notre-Dame Cathedral',sub:'Paris, France',img:'https://images.unsplash.com/photo-1520939817895-060bdaf4fe1b?w=900&q=90',desc:'A masterpiece of French Gothic architecture standing on the Île de la Cité. Construction began in 1163 and spanned over 200 years. After the 2019 fire, Notre-Dame has been meticulously restored and reopened to the public in December 2024.'},
+  burj:{flag:'🇦🇪',title:'Burj Khalifa',sub:'Dubai, UAE',img:'https://images.unsplash.com/photo-1518684079-3c830dcef090?w=900&q=90',desc:"At 828 metres, the Burj Khalifa is the tallest structure ever built by humans. The observation deck on level 124 offers jaw-dropping 360° views over the Arabian Desert, the Persian Gulf, and the dazzling Dubai skyline stretching to the horizon."},
+  palm:{flag:'🇦🇪',title:'Palm Jumeirah',sub:'Dubai, UAE',img:'https://images.unsplash.com/photo-1546412414-8035e1776c9a?w=900&q=90',desc:"The world's largest artificial island, shaped like a palm tree and visible from space. Home to the iconic Atlantis resort, ultra-luxury villas, private beaches, and some of Dubai's finest restaurants and exclusive beach clubs."},
+  dubaimall:{flag:'🇦🇪',title:'Dubai Mall',sub:'Dubai, UAE',img:'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=900&q=90',desc:"One of the world's largest shopping destinations with over 1,300 stores. Beyond retail it houses the spectacular Dubai Aquarium with 33,000 aquatic animals, an Olympic-sized ice rink, a 120-metre waterfall, and a 26-screen cinema."},
+  desertsafari:{flag:'🇦🇪',title:'Desert Safari',sub:'Dubai, UAE',img:'https://images.unsplash.com/photo-1451337516015-6b6e9a44a8a3?w=900&q=90',desc:'Experience the raw beauty of the Arabian Desert — thrilling dune bashing in 4x4s at sunset, sandboarding down golden dunes, camel riding, falconry displays, and magical evenings in a traditional Bedouin camp under a canopy of stars with an unlimited BBQ feast.'},
+  baga:{flag:'🇮🇳',title:'Baga Beach',sub:'Goa, India',img:'https://images.unsplash.com/photo-1567157577867-05ccb1388e66?w=900&q=90',desc:"Goa's most happening beach, famous for its vibrant nightlife, beach shacks serving fresh seafood and cold Kingfishers, and adrenaline-pumping water sports from parasailing to jet skiing. Tito's Lane is the legendary stretch of clubs and bars."},
+  calangute:{flag:'🇮🇳',title:'Calangute Beach',sub:'Goa, India',img:'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=900&q=90',desc:"Known as the Queen of Beaches, Calangute is Goa's largest and most visited stretch of golden sand, stretching 7km along the Arabian Sea. Perfect for sunbathing, leisurely walks, and enjoying the famous Goan fish curry with fresh sol kadhi."},
+  anjuna:{flag:'🇮🇳',title:'Anjuna Beach',sub:'Goa, India',img:'https://images.unsplash.com/photo-1580674285054-bed31e145f59?w=900&q=90',desc:"Legendary among backpackers since the 1960s hippie trail era. Famous for its vibrant Wednesday flea market selling spices, handicrafts and clothing, plus some of Goa's most atmospheric beach parties at the iconic Curlies and Shore Bar."},
+  oldgoa:{flag:'🇮🇳',title:'Old Goa',sub:'Goa, India',img:'https://images.unsplash.com/photo-1590077428593-a55bb07c4665?w=900&q=90',desc:"A UNESCO World Heritage Site and testament to Goa's Portuguese colonial legacy. The Basilica of Bom Jesus houses the mortal remains of St. Francis Xavier and represents some of the finest Baroque religious architecture in the whole of Asia."},
+  shibuya:{flag:'🇯🇵',title:'Shibuya Crossing',sub:'Tokyo, Japan',img:'https://images.unsplash.com/photo-1542051841857-5f90071e7989?w=900&q=90',desc:"The world's busiest pedestrian scramble crossing where up to 3,000 people cross simultaneously from all directions. Surrounded by giant neon advertising screens and towering department stores, Shibuya is the beating pulse of contemporary Tokyo."},
+  shinjuku:{flag:'🇯🇵',title:'Shinjuku',sub:'Tokyo, Japan',img:'https://images.unsplash.com/photo-1513407030348-c983a97b98d8?w=900&q=90',desc:"Tokyo's most energetic district — gleaming skyscrapers by day, a neon wonderland by night. Explore the legendary Golden Gai alleyways with 200 tiny atmospheric bars, the Kabukicho entertainment district, and the peaceful Shinjuku Gyoen National Garden."},
+  akihabara:{flag:'🇯🇵',title:'Akihabara',sub:'Tokyo, Japan',img:'https://images.unsplash.com/photo-1601814933824-fd0b574dd592?w=900&q=90',desc:'Electric Town — the undisputed global mecca of anime, manga, gaming and consumer electronics. Multi-storey arcades glowing with light, quirky maid cafés, rare vintage games, collectible figures and the very latest in Japanese technology line every street.'},
+  sensoji:{flag:'🇯🇵',title:'Senso-ji Temple',sub:'Asakusa, Tokyo',img:'https://images.unsplash.com/photo-1478436127897-769e1b3f0f36?w=900&q=90',desc:"Tokyo's oldest and most visited temple, founded in 628 AD and dedicated to the Buddhist goddess Kannon. The magnificent Kaminarimon Thunder Gate with its enormous red paper lantern is Tokyo's single most photographed landmark and symbol."},
+  colosseum:{flag:'🇮🇹',title:'Colosseum',sub:'Rome, Italy',img:'https://images.unsplash.com/photo-1552432552-06c0b0a94dda?w=900&q=90',desc:"The greatest amphitheatre ever constructed, completed in 80 AD with a capacity of 80,000 roaring spectators. For four centuries gladiatorial contests, animal hunts and mock naval battles were staged within its elliptical walls. One of the New Seven Wonders of the World."},
+  vatican:{flag:'🇮🇹',title:'Vatican City',sub:'Rome, Italy',img:'https://images.unsplash.com/photo-1531572753322-ad063cecc140?w=900&q=90',desc:"The world's smallest sovereign state is home to the magnificent St. Peter's Basilica, the vast Vatican Museums, and Michelangelo's breathtaking Sistine Chapel ceiling — widely regarded as one of the greatest artistic achievements in all of human history."},
+  trevi:{flag:'🇮🇹',title:'Trevi Fountain',sub:'Rome, Italy',img:'https://images.unsplash.com/photo-1555992828-ca4dbe41d294?w=900&q=90',desc:"Rome's most famous fountain and a Baroque masterpiece completed in 1762, designed by Nicola Salvi. The legend says tossing a coin over your left shoulder with your right hand guarantees your return to Rome. Over €1 million in coins is collected and donated to charity each year."},
+  pantheon:{flag:'🇮🇹',title:'Pantheon',sub:'Rome, Italy',img:'https://images.unsplash.com/photo-1515542622106-78bda8ba0e5b?w=900&q=90',desc:"The best-preserved building from ancient Rome, completed around 125 AD under Emperor Hadrian. Its 43-metre unreinforced concrete dome with the open oculus at its crown remained the world's largest dome for over 1,300 years and continues to inspire architects worldwide."},
+};
+
+function openModal(k){
+  const d=MD[k]; if(!d)return;
+  document.getElementById('modalImg').src=d.img;
+  document.getElementById('modalFlag').textContent=d.flag;
+  document.getElementById('modalTitle').textContent=d.title;
+  document.getElementById('modalSubtitle').textContent=d.sub;
+  document.getElementById('modalDesc').textContent=d.desc;
+  document.getElementById('detailModal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){
+  document.getElementById('detailModal').classList.remove('open');
+  document.body.style.overflow='';
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+</script>
+<script src="../js/api.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async function() {
+
+    // ── Load destinations from Django database ──
+    const result = await apiGetDestinations();
+
+    if (!result.success) {
+        console.log('Error:', result.error);
+        return;
+    }
+
+    const destinations = result.data;
+    console.log('Destinations loaded:', destinations.length);
+
+    // Find your destinations container in HTML
+    // Change 'destGrid' to match your actual div id
+    const grid = document.getElementById('destGrid');
+    if (!grid) return;
+
+    grid.innerHTML = destinations.map(dest => `
+        <div class="dest-card">
+            <img src="${dest.image_url}"
+                 alt="${dest.destination_name}"
+                 onerror="this.src='https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=600'"/>
+            <div class="dest-info">
+                <h3>${dest.destination_name}</h3>
+                <p>${dest.country}</p>
+                <p>⏱ ${dest.duration_days} Days</p>
+                <p>📅 Best Time: ${dest.best_time}</p>
+                <p>💰 From ₹${Number(dest.price_inr).toLocaleString('en-IN')}</p>
+                <a href="booking.html" class="btn">Book Now</a>
+            </div>
+        </div>
+    `).join('');
+});
+</script>
+<script src="/js/api.js"></script>
+<script src="/js/shared.js"></script>
+</body>
+</html>

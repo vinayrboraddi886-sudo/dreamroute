@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Admin Dashboard — DreamRoute</title>
+  <link rel="stylesheet" href="/css/style.css"/>
+  <style>
+    :root{--gold:#c9a96e;--gold-light:#e8d5a8;--gold-dark:#a07e4a;--dark:#1a1209;--cream:#faf7f2;--text:#3d2e1a;--text-muted:#7a6a55;--border:#e8e0d0;--tr:all .3s cubic-bezier(.4,0,.2,1)}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'DM Sans',sans-serif;background:#f0ece4;min-height:100vh}
+    h1,h2,h3,h4{font-family:'Cormorant Garamond',serif}
+    .topbar{background:#0d0904;padding:0 2rem;display:flex;align-items:center;height:64px;position:sticky;top:0;z-index:100;box-shadow:0 2px 20px rgba(0,0,0,.4)}
+    .topbar-logo{font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:var(--gold);letter-spacing:.12em;text-decoration:none;margin-right:auto}
+    .topbar-center{font-size:.8rem;color:rgba(255,255,255,.4);letter-spacing:.1em;text-transform:uppercase}
+    .admin-badge-top{background:rgba(201,169,110,.15);border:1px solid rgba(201,169,110,.3);color:var(--gold);font-size:.72rem;font-weight:700;padding:.3rem .85rem;border-radius:20px;letter-spacing:.08em;text-transform:uppercase;margin-right:1rem}
+    .user-badge{display:flex;align-items:center;gap:.6rem}
+    .user-avatar{width:34px;height:34px;border-radius:50%;background:var(--gold-dark);display:flex;align-items:center;justify-content:center;font-weight:700;color:white;font-size:.85rem}
+    .user-name{color:rgba(255,255,255,.75);font-size:.85rem}
+    .btn-logout{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.6);padding:.4rem 1rem;border-radius:20px;font-size:.8rem;cursor:pointer;transition:var(--tr);font-family:'DM Sans',sans-serif;margin-left:.5rem}
+    .btn-logout:hover{border-color:var(--gold);color:var(--gold)}
+    .dash-layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 64px)}
+    .sidebar{background:#1a1209;padding:2rem 0}
+    .sidebar-section{margin-bottom:2rem;padding:0 1.25rem}
+    .sidebar-label{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.14em;color:rgba(255,255,255,.3);margin-bottom:.75rem;padding:0 .5rem}
+    .sidebar-link{display:flex;align-items:center;gap:.75rem;padding:.7rem .75rem;border-radius:10px;color:rgba(255,255,255,.5);font-size:.88rem;cursor:pointer;transition:var(--tr);margin-bottom:.2rem;text-decoration:none}
+    .sidebar-link:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.85)}
+    .sidebar-link.active{background:rgba(201,169,110,.12);color:var(--gold);font-weight:600}
+    .sidebar-icon{font-size:1rem;width:20px;text-align:center}
+    .admin-role-pill{background:rgba(201,169,110,.15);color:var(--gold);font-size:.72rem;font-weight:600;padding:.25rem .65rem;border-radius:20px;margin:0 1.25rem 1.5rem;display:inline-block;border:1px solid rgba(201,169,110,.25)}
+    .main-content{padding:2.5rem;overflow-y:auto}
+    .panel{display:none}.panel.active{display:block}
+    .admin-banner{background:linear-gradient(135deg,#0d0904 0%,#1e1206 100%);border-radius:20px;padding:2.5rem;margin-bottom:2rem;border:1px solid rgba(201,169,110,.1);position:relative;overflow:hidden}
+    .admin-banner::after{content:'🛡️';position:absolute;right:3rem;top:50%;transform:translateY(-50%);font-size:7rem;opacity:.06;line-height:1}
+    .admin-banner h2{color:var(--cream);font-size:2rem;margin-bottom:.35rem}
+    .admin-banner p{color:rgba(255,255,255,.5);font-size:.92rem}
+    .banner-actions{display:flex;gap:.75rem;margin-top:1.5rem;flex-wrap:wrap}
+    .btn-a{padding:.75rem 1.5rem;border-radius:50px;font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:600;cursor:pointer;transition:var(--tr);text-decoration:none;display:inline-block;border:none}
+    .btn-gold{background:var(--gold);color:var(--dark)}.btn-gold:hover{background:var(--gold-light);transform:translateY(-2px)}
+    .btn-ghost-d{background:transparent;color:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.2)}.btn-ghost-d:hover{border-color:var(--gold);color:var(--gold)}
+    .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem}
+    .stat-card{background:white;border-radius:16px;padding:1.5rem;box-shadow:0 2px 16px rgba(26,18,9,.06);transition:var(--tr)}
+    .stat-card:hover{transform:translateY(-3px)}
+    .stat-icon{font-size:1.75rem;margin-bottom:.75rem}
+    .stat-val{font-size:1.75rem;font-family:'Cormorant Garamond',serif;font-weight:700;color:var(--dark)}
+    .stat-label{font-size:.78rem;color:var(--text-muted);margin-top:.2rem}
+    .stat-trend{font-size:.75rem;color:#16a34a;margin-top:.3rem}
+    .section-card{background:white;border-radius:16px;box-shadow:0 2px 16px rgba(26,18,9,.06);overflow:hidden;margin-bottom:1.5rem}
+    .card-header{display:flex;justify-content:space-between;align-items:center;padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:.75rem}
+    .card-header h3{font-size:1.15rem}
+    .header-actions{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+    .search-in{background:#faf7f2;border:1.5px solid var(--border);border-radius:8px;padding:.5rem 1rem;font-family:'DM Sans',sans-serif;font-size:.85rem;outline:none;transition:border-color .2s}
+    .search-in:focus{border-color:var(--gold)}
+    .filter-sel{background:#faf7f2;border:1.5px solid var(--border);border-radius:8px;padding:.5rem .9rem;font-family:'DM Sans',sans-serif;font-size:.85rem;outline:none;cursor:pointer}
+    .tbl{width:100%;border-collapse:collapse;font-size:.875rem}
+    .tbl th{background:#f8f5f0;padding:.7rem 1rem;text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);font-weight:600;white-space:nowrap}
+    .tbl td{padding:.9rem 1rem;border-bottom:1px solid #f5f2ec;vertical-align:middle}
+    .tbl tr:last-child td{border:none}
+    .tbl tr:hover td{background:#fdf9f4}
+    .status-badge{display:inline-block;padding:.25rem .75rem;border-radius:20px;font-size:.72rem;font-weight:600;text-transform:uppercase}
+    .s-pending{background:#fef9c3;color:#854d0e}
+    .s-confirmed{background:#dcfce7;color:#166534}
+    .s-cancelled{background:#fee2e2;color:#991b1b}
+    .user-row-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;color:white;flex-shrink:0}
+    .dest-mgmt-card{background:#faf7f2;border-radius:14px;padding:1.1rem;transition:var(--tr);border:1px solid var(--border)}
+    .dest-mgmt-card:hover{background:#f5f0e8;border-color:rgba(201,169,110,.5)}
+    .dest-main-row{display:flex;align-items:center;gap:1rem}
+    .settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;padding:1.5rem}
+    .setting-group{margin-bottom:1.1rem}
+    .setting-label{display:block;font-size:.75rem;font-weight:600;color:var(--text-muted);margin-bottom:.4rem;letter-spacing:.06em;text-transform:uppercase}
+    .setting-input{width:100%;background:#faf7f2;border:1.5px solid var(--border);border-radius:9px;padding:.75rem 1rem;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.9rem;outline:none;transition:border-color .2s}
+    .setting-input:focus{border-color:var(--gold)}
+    .toggle-row{display:flex;justify-content:space-between;align-items:center;padding:.75rem 0;border-bottom:1px solid #f5f2ec}
+    .toggle-info strong{display:block;font-size:.9rem;color:var(--dark)}
+    .toggle-info span{font-size:.8rem;color:var(--text-muted)}
+    .toggle{position:relative;width:44px;height:24px}
+    .toggle input{opacity:0;width:0;height:0}
+    .toggle-slider{position:absolute;inset:0;background:#ddd;border-radius:24px;cursor:pointer;transition:.3s}
+    .toggle-slider::before{content:'';position:absolute;width:18px;height:18px;left:3px;bottom:3px;background:white;border-radius:50%;transition:.3s}
+    .toggle input:checked+.toggle-slider{background:var(--gold)}
+    .toggle input:checked+.toggle-slider::before{transform:translateX(20px)}
+    .toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(100px);background:var(--dark);color:white;padding:.9rem 2rem;border-radius:50px;font-size:.9rem;z-index:9999;transition:transform .4s cubic-bezier(.34,1.56,.64,1);white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.3);border-left:3px solid var(--gold)}
+    .toast.show{transform:translateX(-50%) translateY(0)}
+    .act-btn{background:none;border:1px solid var(--border);padding:.28rem .65rem;border-radius:6px;font-size:.75rem;cursor:pointer;transition:var(--tr);font-family:'DM Sans',sans-serif;white-space:nowrap}
+    .act-btn.ok{border-color:#86efac;color:#16a34a;background:#f0fdf4}
+    .act-btn.ok:hover{background:#dcfce7;border-color:#16a34a}
+    .act-btn.no{border-color:#fca5a5;color:#dc2626;background:#fef2f2}
+    .act-btn.no:hover{background:#fee2e2;border-color:#dc2626}
+    .act-btn:disabled{opacity:.5;cursor:not-allowed}
+    .db-badge{background:#dcfce7;color:#166534;font-size:.65rem;padding:.15rem .55rem;border-radius:10px;font-weight:700;margin-left:.5rem;vertical-align:middle}
+    .lc{text-align:center;padding:2.5rem;color:#aaa;font-size:.9rem}
+    .err{text-align:center;padding:2rem;color:#dc2626;font-size:.88rem;line-height:1.8}
+    @media(max-width:1024px){.stats-row{grid-template-columns:repeat(2,1fr)}.settings-grid{grid-template-columns:1fr}}
+    @media(max-width:768px){.dash-layout{grid-template-columns:1fr}.sidebar{display:none}.main-content{padding:1.5rem}}
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="/" class="topbar-logo">DreamRoute</a>
+  <span class="topbar-center">Admin Control Panel</span>
+  <span class="admin-badge-top">🛡️ Admin</span>
+  <div class="user-badge">
+    <div class="user-avatar" id="topAvatar">A</div>
+    <span class="user-name" id="topName">Admin</span>
+    <button class="btn-logout" onclick="logout()">Sign Out</button>
+  </div>
+</div>
+
+<div class="dash-layout">
+  <aside class="sidebar">
+    <div style="padding:0 1.25rem 1rem">
+      <span class="admin-role-pill">🛡️ Administrator</span>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Dashboard</div>
+      <a class="sidebar-link active" onclick="showPanel('overview',this)"><span class="sidebar-icon">📊</span> Overview</a>
+      <a class="sidebar-link" onclick="showPanel('bookings',this)"><span class="sidebar-icon">🗓️</span> All Bookings</a>
+      <a class="sidebar-link" onclick="showPanel('users',this)"><span class="sidebar-icon">👥</span> Manage Users</a>
+      <a class="sidebar-link" onclick="showPanel('destinations',this)"><span class="sidebar-icon">🌍</span> Destinations</a>
+      <a class="sidebar-link" onclick="showPanel('reviews',this)"><span class="sidebar-icon">⭐</span> Reviews</a>
+      <a class="sidebar-link" onclick="showPanel('settings',this)"><span class="sidebar-icon">⚙️</span> Settings</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Quick Links</div>
+      <a class="sidebar-link" href="/"><span class="sidebar-icon">🏠</span> View Website</a>
+      <a class="sidebar-link" href="/pages/booking.html"><span class="sidebar-icon">➕</span> New Booking</a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+
+    <!-- OVERVIEW -->
+    <div class="panel active" id="panel-overview">
+      <div class="admin-banner">
+        <h2 id="adminWelcome">Admin Dashboard ✦</h2>
+        <p>All data loads live from your MySQL database via Django.</p>
+        <div class="banner-actions">
+          <button class="btn-a btn-gold" onclick="exportCSV()">📥 Export Bookings CSV</button>
+          <button class="btn-a btn-ghost-d" onclick="showPanel('bookings',null)">View All Bookings →</button>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-icon">🗓️</div><div class="stat-val" id="sTotalB">…</div><div class="stat-label">Total Bookings</div><div class="stat-trend" id="sPending">loading…</div></div>
+        <div class="stat-card"><div class="stat-icon">💰</div><div class="stat-val" id="sRevenue">…</div><div class="stat-label">Est. Revenue (₹)</div><div class="stat-trend">↑ Sum of all budgets</div></div>
+        <div class="stat-card"><div class="stat-icon">⭐</div><div class="stat-val" id="sTotalRv">…</div><div class="stat-label">Total Reviews</div><div class="stat-trend" id="sAvgRating">loading…</div></div>
+        <div class="stat-card"><div class="stat-icon">📍</div><div class="stat-val" id="sTopDest" style="font-size:1rem">…</div><div class="stat-label">Top Destination</div><div class="stat-trend">Most booked</div></div>
+      </div>
+      <div class="section-card">
+        <div class="card-header">
+          <h3>Recent Bookings <span class="db-badge">🗄️ MySQL</span></h3>
+          <button class="btn-a btn-gold" style="padding:.5rem 1.1rem;font-size:.82rem" onclick="showPanel('bookings',null)">View All →</button>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="tbl">
+            <thead><tr><th>Traveler Name</th><th>Email</th><th>Phone</th><th>Destination</th><th>Travel Date</th><th>People</th><th>Budget (₹)</th><th>Status</th></tr></thead>
+            <tbody id="recentTbody"><tr><td colspan="8" class="lc">⏳ Loading from database…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALL BOOKINGS -->
+    <div class="panel" id="panel-bookings">
+      <h2 style="font-size:1.75rem;margin-bottom:1.5rem">All Bookings <span class="db-badge">🗄️ MySQL</span></h2>
+      <div class="section-card">
+        <div class="card-header">
+          <h3>Booking Management</h3>
+          <div class="header-actions">
+            <input class="search-in" type="text" placeholder="Search name / destination / email…" oninput="searchBk(this.value)"/>
+            <select class="filter-sel" onchange="filterBkStatus(this.value)">
+              <option value="all">All Status</option>
+              <option value="pending">Pending</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+            <button class="btn-a btn-gold" style="padding:.5rem 1rem;font-size:.82rem" onclick="loadBookings()">🔄 Refresh</button>
+            <button class="btn-a btn-gold" style="padding:.5rem 1rem;font-size:.82rem" onclick="exportCSV()">📥 Export CSV</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="tbl">
+            <thead><tr><th>#ID</th><th>Full Name</th><th>Email</th><th>Phone</th><th>Destination</th><th>Travel Date</th><th>People</th><th>Budget (₹)</th><th>Package</th><th>Notes</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="allBkTbody"><tr><td colspan="12" class="lc">⏳ Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div class="panel" id="panel-users">
+      <h2 style="font-size:1.75rem;margin-bottom:1.5rem">User Management</h2>
+      <div class="section-card">
+        <div class="card-header"><h3>Registered Users</h3></div>
+        <div style="overflow-x:auto">
+          <table class="tbl">
+            <thead><tr><th>User</th><th>Email</th><th>Role</th><th>Joined</th><th>Status</th></tr></thead>
+            <tbody id="usersTbody"><tr><td colspan="5" class="lc">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- DESTINATIONS -->
+    <div class="panel" id="panel-destinations">
+      <h2 style="font-size:1.75rem;margin-bottom:1.5rem">Destinations <span class="db-badge">🗄️ MySQL</span></h2>
+      <div class="section-card">
+        <div class="card-header">
+          <h3>All Destinations</h3>
+          <div style="display:flex;align-items:center;gap:.75rem">
+            <span style="font-size:.85rem;color:var(--text-muted)" id="destCountLabel">Loading…</span>
+            <button class="btn-a btn-gold" style="padding:.5rem 1rem;font-size:.82rem" onclick="loadDestinations()">🔄 Refresh</button>
+          </div>
+        </div>
+        <div id="destMgmtGrid" style="display:flex;flex-direction:column;gap:.75rem;padding:1.25rem">
+          <div class="lc">⏳ Loading destinations…</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REVIEWS -->
+    <div class="panel" id="panel-reviews">
+      <h2 style="font-size:1.75rem;margin-bottom:1.5rem">Reviews <span class="db-badge">🗄️ MySQL</span></h2>
+      <div class="section-card">
+        <div class="card-header">
+          <h3>All Customer Reviews</h3>
+          <button class="btn-a btn-gold" style="padding:.5rem 1rem;font-size:.82rem" onclick="loadReviews()">🔄 Refresh</button>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="tbl">
+            <thead><tr><th>#ID</th><th>Reviewer</th><th>Email</th><th>Destination</th><th>Rating</th><th>Review Text</th><th>Date</th></tr></thead>
+            <tbody id="reviewsTbody"><tr><td colspan="7" class="lc">⏳ Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="panel" id="panel-settings">
+      <h2 style="font-size:1.75rem;margin-bottom:1.5rem">System Settings</h2>
+      <div class="section-card">
+        <div class="card-header"><h3>General Settings</h3></div>
+        <div class="settings-grid">
+          <div>
+            <div class="setting-group"><label class="setting-label">Site Name</label><input class="setting-input" type="text" value="DreamRoute"/></div>
+            <div class="setting-group"><label class="setting-label">Admin Email</label><input class="setting-input" type="email" value="admin@dreamroute.com"/></div>
+            <div class="setting-group"><label class="setting-label">Support Phone</label><input class="setting-input" type="text" value="+91 98765 43210"/></div>
+            <div class="setting-group"><label class="setting-label">Currency</label>
+              <select class="setting-input"><option>INR — Indian Rupee</option><option>USD — US Dollar</option></select>
+            </div>
+            <button class="btn-a btn-gold" onclick="showToast('Settings saved ✦')" style="margin-top:.5rem">Save Settings</button>
+          </div>
+          <div>
+            <div style="font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted);margin-bottom:1rem">Feature Toggles</div>
+            <div class="toggle-row"><div class="toggle-info"><strong>AI Planner</strong><span>Enable AI recommendations</span></div><label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label></div>
+            <div class="toggle-row"><div class="toggle-info"><strong>User Reviews</strong><span>Allow guests to submit reviews</span></div><label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label></div>
+            <div class="toggle-row"><div class="toggle-info"><strong>New Bookings</strong><span>Accept new booking submissions</span></div><label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label></div>
+            <div class="toggle-row"><div class="toggle-info"><strong>Maintenance Mode</strong><span>Show maintenance page</span></div><label class="toggle"><input type="checkbox"/><span class="toggle-slider"></span></label></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="/js/api.js"></script>
+<script>
+
+// ── AUTH CHECK ──
+const session = JSON.parse(localStorage.getItem('wl_session') || 'null');
+if (!session || session.role !== 'admin') {
+  window.location.href = 'login.html';
+}
+document.getElementById('topAvatar').textContent = (session?.name || 'A').charAt(0).toUpperCase();
+document.getElementById('topName').textContent   = session?.name || 'Admin';
+document.getElementById('adminWelcome').textContent = `Welcome, ${session?.name || 'Admin'} ✦`;
+
+// ── DATA STORES ──
+let allBookings = [];
+let allReviews  = [];
+let allDests    = [];
+let bkSearch    = '';
+let bkFilter    = 'all';
+
+const API_BASE  = 'http://127.0.0.1:8000/api';
+
+// ══════════════════════════════════════
+// FETCH FROM DJANGO
+// ══════════════════════════════════════
+async function djangoGet(endpoint) {
+  const res  = await fetch(API_BASE + endpoint);
+  const data = await res.json();
+  return data;
+}
+
+// ══════════════════════════════════════
+// LOAD BOOKINGS FROM MYSQL
+// ══════════════════════════════════════
+async function loadBookings() {
+  document.getElementById('recentTbody').innerHTML =
+    '<tr><td colspan="8"  class="lc">⏳ Loading bookings from database…</td></tr>';
+  document.getElementById('allBkTbody').innerHTML  =
+    '<tr><td colspan="11" class="lc">⏳ Loading…</td></tr>';
+  try {
+    const r = await djangoGet('/bookings/');
+    allBookings = (r.success && r.data) ? r.data : [];
+  } catch(e) {
+    allBookings = [];
+    const errMsg = `<tr><td colspan="11" class="err">
+      ❌ Cannot connect to Django.<br/>
+      Make sure Django is running:<br/>
+      <strong>cd backend → python manage.py runserver</strong>
+    </td></tr>`;
+    document.getElementById('recentTbody').innerHTML = errMsg.replace('11','8');
+    document.getElementById('allBkTbody').innerHTML  = errMsg;
+    return;
+  }
+  updateStats();
+  renderRecent();
+  renderAllBookings();
+}
+
+// ══════════════════════════════════════
+// LOAD REVIEWS FROM MYSQL
+// ══════════════════════════════════════
+async function loadReviews() {
+  document.getElementById('reviewsTbody').innerHTML =
+    '<tr><td colspan="7" class="lc">⏳ Loading reviews…</td></tr>';
+  try {
+    const r = await djangoGet('/reviews/');
+    allReviews = (r.success && r.data) ? r.data : [];
+  } catch(e) {
+    allReviews = [];
+  }
+  renderReviews();
+  updateStats();
+}
+
+// ══════════════════════════════════════
+// LOAD DESTINATIONS FROM MYSQL
+// ══════════════════════════════════════
+async function loadDestinations() {
+  document.getElementById('destMgmtGrid').innerHTML =
+    '<div class="lc">⏳ Loading destinations…</div>';
+  try {
+    const r = await djangoGet('/destinations/');
+    allDests = (r.success && r.data) ? r.data : [];
+  } catch(e) {
+    allDests = [];
+  }
+  renderDestinations();
+}
+
+// ══════════════════════════════════════
+// STATS CARDS
+// ══════════════════════════════════════
+function updateStats() {
+  const total   = allBookings.length;
+  const pending = allBookings.filter(b=>(b.status||'pending')==='pending').length;
+  const revenue = allBookings.reduce((s,b)=>s+(parseFloat(b.budget_inr)||0),0);
+
+  const dc = {};
+  allBookings.forEach(b=>{ if(b.destination) dc[b.destination]=(dc[b.destination]||0)+1; });
+  const top = Object.keys(dc).sort((a,b)=>dc[b]-dc[a])[0] || '—';
+
+  const avg = allReviews.length
+    ? (allReviews.reduce((s,r)=>s+(r.rating||0),0)/allReviews.length).toFixed(1)
+    : '—';
+
+  document.getElementById('sTotalB').textContent    = total;
+  document.getElementById('sPending').textContent   = pending + ' pending';
+  document.getElementById('sRevenue').textContent   = '₹' + revenue.toLocaleString('en-IN');
+  document.getElementById('sTotalRv').textContent   = allReviews.length;
+  document.getElementById('sAvgRating').textContent = 'Avg: ' + avg + ' ⭐';
+  document.getElementById('sTopDest').textContent   = top.split(',')[0] || '—';
+}
+
+// ══════════════════════════════════════
+// HELPER — get field from booking
+// (handles different field name versions)
+// ══════════════════════════════════════
+function bkGet(b, ...keys) {
+  for (const k of keys) {
+    if (b[k] !== undefined && b[k] !== null && b[k] !== '') return b[k];
+  }
+  return '—';
+}
+
+// ══════════════════════════════════════
+// RECENT BOOKINGS (last 5 on overview)
+// ══════════════════════════════════════
+function renderRecent() {
+  const tb = document.getElementById('recentTbody');
+  if (!allBookings.length) {
+    tb.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:2rem;color:#aaa">
+      No bookings yet —
+      <a href="/pages/booking.html" style="color:var(--gold-dark)">make a test booking →</a>
+    </td></tr>`;
+    return;
+  }
+  tb.innerHTML = [...allBookings].reverse().slice(0, 5).map(b => {
+    const name   = bkGet(b,'full_name','name','customer_name');
+    const email  = bkGet(b,'email','customer_email');
+    const phone  = bkGet(b,'phone','phone_number','mobile');
+    const dest   = bkGet(b,'destination','destination_name');
+    const date   = bkGet(b,'travel_date','date','booking_date');
+    const people = bkGet(b,'people','travelers','num_travelers','number_of_travelers');
+    const budget = bkGet(b,'budget_inr','budget','amount');
+    const status = b.status || 'pending';
+    return `<tr>
+      <td><strong>${name}</strong></td>
+      <td style="font-size:.82rem;color:#888">${email}</td>
+      <td style="font-size:.82rem;color:#888">${phone}</td>
+      <td>${dest}</td>
+      <td>${date}</td>
+      <td style="text-align:center">${people}</td>
+      <td>₹${isNaN(Number(budget)) ? budget : Number(budget).toLocaleString('en-IN')}</td>
+      <td><span class="status-badge s-${status}">${status}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════
+// ALL BOOKINGS TABLE — with ✓ Confirm
+// and ✕ Cancel action buttons
+// ══════════════════════════════════════
+function renderAllBookings() {
+  let data = [...allBookings].reverse();
+  if (bkFilter !== 'all') data = data.filter(b => (b.status || 'pending') === bkFilter);
+  if (bkSearch) data = data.filter(b => {
+    const name  = bkGet(b,'full_name','name','customer_name');
+    const dest  = bkGet(b,'destination','destination_name');
+    const email = bkGet(b,'email','customer_email');
+    return (name + dest + email).toLowerCase().includes(bkSearch);
+  });
+
+  const tb = document.getElementById('allBkTbody');
+  if (!data.length) {
+    tb.innerHTML = `<tr><td colspan="12" style="text-align:center;padding:2rem;color:#aaa">
+      ${allBookings.length ? 'No results match your search.' : 'No bookings in database yet.'}
+    </td></tr>`;
+    return;
+  }
+
+  tb.innerHTML = data.map(b => {
+    const name    = bkGet(b,'full_name','name','customer_name');
+    const email   = bkGet(b,'email','customer_email');
+    const phone   = bkGet(b,'phone','phone_number','mobile');
+    const dest    = bkGet(b,'destination','destination_name');
+    const date    = bkGet(b,'travel_date','date','booking_date');
+    const people  = bkGet(b,'people','travelers','num_travelers','number_of_travelers');
+    const budget  = bkGet(b,'budget_inr','budget','amount');
+    const pkg     = bkGet(b,'package_name','package','selected_package');
+    const notes   = bkGet(b,'special_requests','notes','message');
+    const status  = b.status || 'pending';
+    const id      = b.id;
+
+    // Action buttons — show based on current status
+    const confirmBtn = status !== 'confirmed'
+      ? `<button class="act-btn ok" onclick="updateBookingStatus(${id},'confirmed')" title="Confirm booking">✓ Confirm</button>`
+      : `<button class="act-btn" style="color:#16a34a;border-color:#16a34a" disabled>✓ Confirmed</button>`;
+
+    const cancelBtn = status !== 'cancelled'
+      ? `<button class="act-btn no" onclick="updateBookingStatus(${id},'cancelled')" title="Cancel booking">✕ Cancel</button>`
+      : `<button class="act-btn" style="color:#dc2626;border-color:#dc2626" disabled>✕ Cancelled</button>`;
+
+    return `<tr id="bk-row-${id}">
+      <td style="font-size:.75rem;color:#aaa">#${id}</td>
+      <td><strong>${name}</strong></td>
+      <td style="font-size:.82rem;color:#888">${email}</td>
+      <td style="font-size:.82rem;color:#888">${phone}</td>
+      <td>${dest}</td>
+      <td>${date}</td>
+      <td style="text-align:center">${people}</td>
+      <td>₹${isNaN(Number(budget)) ? budget : Number(budget).toLocaleString('en-IN')}</td>
+      <td style="font-size:.82rem">${pkg}</td>
+      <td style="font-size:.78rem;color:#888;max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${notes}">${notes}</td>
+      <td><span class="status-badge s-${status}" id="bk-status-${id}">${status}</span></td>
+      <td>
+        <div style="display:flex;gap:.35rem;flex-wrap:wrap">
+          ${confirmBtn}
+          ${cancelBtn}
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════
+// UPDATE BOOKING STATUS — calls Django
+// ══════════════════════════════════════
+async function updateBookingStatus(id, newStatus) {
+  const label = newStatus === 'confirmed' ? '✓ Confirm' : '✕ Cancel';
+  if (!confirm(`${label} booking #${id}?`)) return;
+
+  try {
+    const res    = await fetch(API_BASE + '/bookings/', {
+      method  : 'POST',
+      headers : { 'Content-Type': 'application/json' },
+      body    : JSON.stringify({ action: 'update_status', id: id, status: newStatus })
+    });
+    const result = await res.json();
+
+    if (result.success) {
+      // Update in local array
+      const bk = allBookings.find(b => b.id === id);
+      if (bk) bk.status = newStatus;
+
+      // Update badge in table without full reload
+      const badge = document.getElementById('bk-status-' + id);
+      if (badge) {
+        badge.className = 'status-badge s-' + newStatus;
+        badge.textContent = newStatus;
+      }
+
+      showToast(newStatus === 'confirmed'
+        ? '✅ Booking #' + id + ' confirmed!'
+        : '❌ Booking #' + id + ' cancelled.');
+
+      // Refresh after short delay
+      setTimeout(() => { loadBookings(); }, 1000);
+      return;
+    }
+  } catch(e) {
+    console.log('Django offline — updating locally…');
+  }
+
+  // Fallback: update locally if Django offline
+  const bk = allBookings.find(b => b.id === id);
+  if (bk) {
+    bk.status = newStatus;
+    renderAllBookings();
+    updateStats();
+    showToast(newStatus === 'confirmed'
+      ? '✅ Booking confirmed (locally)'
+      : '❌ Booking cancelled (locally)');
+  }
+}
+
+function searchBk(v)      { bkSearch = v.toLowerCase(); renderAllBookings(); }
+function filterBkStatus(v){ bkFilter = v;               renderAllBookings(); }
+
+// ══════════════════════════════════════
+// REVIEWS TABLE
+// ══════════════════════════════════════
+function renderReviews() {
+  const tb = document.getElementById('reviewsTbody');
+  if (!allReviews.length) {
+    tb.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:2rem;color:#aaa">
+      No reviews in database yet.
+    </td></tr>`;
+    return;
+  }
+  tb.innerHTML = allReviews.map(r=>`
+    <tr>
+      <td style="font-size:.75rem;color:#aaa">#${r.id}</td>
+      <td><strong>${r.name||'—'}</strong></td>
+      <td style="font-size:.8rem;color:#888">${r.email||'—'}</td>
+      <td>${r.destination||'—'}</td>
+      <td style="color:var(--gold)">${'★'.repeat(r.rating||0)}${'☆'.repeat(5-(r.rating||0))}
+        <span style="font-size:.75rem;color:#aaa"> (${r.rating}/5)</span>
+      </td>
+      <td style="max-width:260px;color:var(--text-muted);font-size:.85rem">
+        ${(r.review_text||'').slice(0,100)}${(r.review_text||'').length>100?'…':''}
+      </td>
+      <td style="font-size:.8rem;color:#aaa;white-space:nowrap">
+        ${r.created_at?(r.created_at.split('T')[0]||r.created_at.split(' ')[0]):'—'}
+      </td>
+    </tr>`).join('');
+}
+
+// ══════════════════════════════════════
+// DESTINATIONS
+// ══════════════════════════════════════
+function renderDestinations() {
+  const grid = document.getElementById('destMgmtGrid');
+  document.getElementById('destCountLabel').textContent = allDests.length + ' destinations in database';
+  if (!allDests.length) {
+    grid.innerHTML = `<div style="text-align:center;padding:2rem;color:#aaa">
+      No destinations found. Add them via phpMyAdmin or Django admin.
+    </div>`;
+    return;
+  }
+  grid.innerHTML = allDests.map(d=>`
+    <div class="dest-mgmt-card">
+      <div class="dest-main-row">
+        <img src="${d.image_url||''}"
+             onerror="this.src='https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=200&q=60'"
+             style="width:72px;height:72px;border-radius:10px;object-fit:cover;flex-shrink:0;border:1px solid var(--border)"/>
+        <div style="flex:1;min-width:0">
+          <h4 style="font-size:.98rem;margin-bottom:.2rem">${d.destination_name||d.name||'—'}</h4>
+          <p style="font-size:.76rem;color:var(--text-muted)">
+            ${d.country||''} · ₹${Number(d.price_inr||0).toLocaleString('en-IN')}
+          </p>
+          <p style="font-size:.72rem;color:#aaa;margin-top:.15rem">
+            📍 ${d.category||'—'} · ${d.duration_days||'—'} days · Best time: ${d.best_time||'—'}
+          </p>
+        </div>
+        <span class="status-badge s-confirmed" style="flex-shrink:0">Active</span>
+      </div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════
+// USERS (static until API added)
+// ══════════════════════════════════════
+function renderUsers() {
+  document.getElementById('usersTbody').innerHTML = `
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:.6rem">
+        <div class="user-row-avatar" style="background:#6366f1">U</div>
+        <strong>Test User</strong></div></td>
+      <td>user@dreamroute.com</td>
+      <td><span class="status-badge" style="background:#ede9fe;color:#5b21b6">👤 User</span></td>
+      <td>Jan 2026</td>
+      <td><span class="status-badge s-confirmed">Active</span></td>
+    </tr>
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:.6rem">
+        <div class="user-row-avatar" style="background:var(--gold-dark)">A</div>
+        <strong>Admin</strong></div></td>
+      <td>admin@dreamroute.com</td>
+      <td><span class="status-badge" style="background:rgba(201,169,110,.15);color:var(--gold-dark)">🛡️ Admin</span></td>
+      <td>Jan 2026</td>
+      <td><span class="status-badge s-confirmed">Active</span></td>
+    </tr>`;
+}
+
+// ══════════════════════════════════════
+// EXPORT CSV
+// ══════════════════════════════════════
+function exportCSV() {
+  if (!allBookings.length) { showToast('❌ No bookings to export'); return; }
+  const h = ['ID','Full Name','Email','Phone','Destination','Travel Date','People','Budget INR','Package','Notes','Status'];
+  const rows = allBookings.map(b=>[
+    b.id, b.full_name||'', b.email||'', b.phone||'',
+    b.destination||'', b.travel_date||'', b.people||1,
+    b.budget_inr||0, b.package_name||'',
+    (b.special_requests||'').replace(/,/g,';'),
+    b.status||'pending'
+  ]);
+  const csv = [h,...rows].map(r=>r.join(',')).join('\n');
+  const a   = document.createElement('a');
+  a.href    = URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download= 'dreamroute-bookings-'+new Date().toISOString().split('T')[0]+'.csv';
+  a.click();
+  showToast('✅ Exported '+allBookings.length+' bookings');
+}
+
+// ══════════════════════════════════════
+// PANEL SWITCH
+// ══════════════════════════════════════
+function showPanel(name, el) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  document.querySelectorAll('.sidebar-link').forEach(l=>l.classList.remove('active'));
+  if (el) el.classList.add('active');
+  if (name==='overview')     { loadBookings(); loadReviews(); }
+  if (name==='bookings')     { loadBookings(); }
+  if (name==='reviews')      { loadReviews(); }
+  if (name==='destinations') { loadDestinations(); }
+  if (name==='users')        { renderUsers(); }
+}
+
+function logout() {
+  localStorage.removeItem('wl_session');
+  window.location.href = 'login.html';
+}
+
+let tt;
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+// ── LOAD ON PAGE OPEN ──
+document.addEventListener('DOMContentLoaded', () => {
+  loadBookings();
+  loadReviews();
+});
+
+</script>
+</body>
+</html>

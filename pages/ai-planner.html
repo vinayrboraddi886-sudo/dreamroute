@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>AI Travel Planner — DreamRoute</title>
+  <link rel="stylesheet" href="/css/style.css"/>
+  <style>
+    .ai-page { background:linear-gradient(135deg,#0f0a04 0%,#1e1508 60%,#0a0702 100%); min-height:100vh; padding-top:100px; }
+    .ai-layout { display:grid; grid-template-columns:420px 1fr; gap:2rem; margin-top:3rem; }
+    .ai-form-card { background:rgba(255,255,255,.05); border:1px solid rgba(201,169,110,.18); border-radius:var(--radius); padding:2.25rem; }
+    .ai-form-card h3 { color:var(--cream); font-size:1.4rem; margin-bottom:1.75rem; }
+    .ai-label { display:block; font-size:.75rem; font-weight:600; color:rgba(255,255,255,.5); margin-bottom:.5rem; letter-spacing:.08em; text-transform:uppercase; }
+    .ai-input { width:100%; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12); border-radius:9px; padding:.8rem 1rem; color:white; font-family:'DM Sans',sans-serif; font-size:.9rem; outline:none; transition:border-color .2s; margin-bottom:1.25rem; }
+    .ai-input:focus { border-color:var(--gold); }
+    .ai-input::placeholder { color:rgba(255,255,255,.28); }
+    .ai-input option { background:#1a1209; }
+    .chips { display:flex; flex-wrap:wrap; gap:.45rem; margin-bottom:1.25rem; }
+    .chip { background:rgba(255,255,255,.06); color:rgba(255,255,255,.62); border:1px solid rgba(255,255,255,.1); padding:.45rem .95rem; border-radius:30px; font-family:'DM Sans',sans-serif; font-size:.83rem; cursor:pointer; transition:var(--transition); }
+    .chip:hover { border-color:var(--gold); color:var(--gold); }
+    .chip.on { background:rgba(201,169,110,.15); border-color:var(--gold); color:var(--gold); }
+    .btn-ai { width:100%; background:linear-gradient(135deg,var(--gold) 0%,var(--gold-dark) 100%); color:var(--dark); border:none; padding:1rem; border-radius:50px; font-family:'DM Sans',sans-serif; font-size:1rem; font-weight:700; cursor:pointer; transition:var(--transition); display:flex; align-items:center; justify-content:center; gap:.5rem; margin-top:.5rem; }
+    .btn-ai:hover { transform:translateY(-2px); box-shadow:0 12px 40px rgba(201,169,110,.3); }
+    .btn-ai:disabled { opacity:.55; cursor:not-allowed; transform:none; }
+    .results-panel { }
+    .ai-placeholder { display:flex; flex-direction:column; align-items:center; justify-content:center; height:500px; text-align:center; border:1px dashed rgba(201,169,110,.22); border-radius:var(--radius); padding:2rem; }
+    .ai-orb { width:80px; height:80px; border-radius:50%; background:radial-gradient(circle,rgba(201,169,110,.4),transparent); border:1px solid rgba(201,169,110,.28); margin-bottom:1.5rem; animation:pulse 3s infinite; }
+    @keyframes pulse { 0%,100%{transform:scale(1);opacity:.8}50%{transform:scale(1.1);opacity:1} }
+    .ai-placeholder p { color:rgba(255,255,255,.38); max-width:300px; line-height:1.65; }
+    .spinner { width:38px; height:38px; border:3px solid rgba(201,169,110,.2); border-top-color:var(--gold); border-radius:50%; animation:spin 1s linear infinite; margin:0 auto 1rem; }
+    @keyframes spin { to{transform:rotate(360deg)} }
+    .loading-text { color:rgba(255,255,255,.45); text-align:center; padding:3rem; }
+    .rec-card { background:rgba(255,255,255,.05); border:1px solid rgba(201,169,110,.14); border-radius:var(--radius); overflow:hidden; margin-bottom:1rem; animation:fadeUp .5s ease; }
+    .rec-img { width:100%; height:180px; object-fit:cover; }
+    .rec-body { padding:1.25rem; }
+    .rec-body h4 { color:var(--cream); font-size:1.2rem; margin-bottom:.25rem; }
+    .rec-why { font-size:.8rem; color:var(--gold); margin-bottom:.5rem; }
+    .rec-desc { font-size:.85rem; color:rgba(255,255,255,.52); line-height:1.65; margin-bottom:.9rem; }
+    .rec-stats { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; margin-bottom:.75rem; }
+    .rec-stat { background:rgba(255,255,255,.04); padding:.5rem .75rem; border-radius:8px; font-size:.78rem; }
+    .rec-stat span { display:block; color:rgba(255,255,255,.35); margin-bottom:.1rem; }
+    .rec-stat strong { color:var(--gold); }
+    .rec-tip { font-size:.78rem; color:rgba(255,255,255,.38); padding:.5rem .75rem; border-left:2px solid rgba(201,169,110,.3); margin-bottom:.9rem; }
+    .rec-footer { display:flex; justify-content:space-between; align-items:center; }
+    .ai-header-tag { background:rgba(201,169,110,.12); border:1px solid rgba(201,169,110,.22); border-radius:10px; padding:.75rem 1.1rem; margin-bottom:1rem; color:var(--gold); font-size:.83rem; font-weight:600; }
+    @media(max-width:900px){ .ai-layout{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body>
+<nav class="navbar scrolled" id="navbar">
+  <div class="nav-inner">
+    <a href="../index.html" class="nav-logo">DreamRoute</a>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="destinations.html">Destinations</a></li>
+      <li><a href="packages.html">Packages</a></li>
+      <li><a href="ai-planner.html" class="active">AI Planner</a></li>
+      <li><a href="booking.html">Book Now</a></li>
+      <li><a href="reviews.html">Reviews</a></li>
+
+    </ul>
+    <div class="nav-actions"><a href="booking.html" class="btn btn-gold">Book Now</a></div>
+    <button class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<div class="ai-page">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-tag">✦ Powered by Claude AI</p>
+      <h2 class="section-title section-title-light">Your Personal<br/><em>AI Travel Planner</em></h2>
+      <p class="section-sub" style="color:rgba(255,255,255,.5)">Share your preferences and get 4 personalized destination recommendations instantly</p>
+    </div>
+
+    <div class="ai-layout">
+      <!-- FORM -->
+      <div class="ai-form-card">
+        <h3>✦ Tell us your style</h3>
+
+        <label class="ai-label">What kind of trip?</label>
+        <div class="chips" id="chips">
+          <button class="chip" onclick="toggleChip(this,'adventure')">🏔️ Adventure</button>
+          <button class="chip" onclick="toggleChip(this,'beach')">🏖️ Beach</button>
+          <button class="chip" onclick="toggleChip(this,'cultural')">🏛️ Cultural</button>
+          <button class="chip" onclick="toggleChip(this,'nature')">🌿 Nature</button>
+          <button class="chip" onclick="toggleChip(this,'luxury')">💎 Luxury</button>
+          <button class="chip" onclick="toggleChip(this,'food')">🍜 Food & Wine</button>
+          <button class="chip" onclick="toggleChip(this,'wellness')">🧘 Wellness</button>
+          <button class="chip" onclick="toggleChip(this,'wildlife')">🦁 Wildlife</button>
+        </div>
+
+        <label class="ai-label">Budget per person</label>
+        <select class="ai-input" id="aiBudget">
+          <option value="budget">Under ₹1,000</option>
+          <option value="mid" selected>₹1,000 – ₹3,000</option>
+          <option value="luxury">₹3,000 – ₹7,000</option>
+          <option value="ultra">₹7,000+</option>
+        </select>
+
+        <label class="ai-label">Trip Duration</label>
+        <select class="ai-input" id="aiDur">
+          <option value="weekend">Weekend (2–3 days)</option>
+          <option value="short">Short (4–7 days)</option>
+          <option value="medium" selected>Medium (1–2 weeks)</option>
+          <option value="long">Long (2–4 weeks)</option>
+        </select>
+
+        <label class="ai-label">Departing From</label>
+        <input class="ai-input" type="text" id="aiFrom" placeholder="e.g. New York, London, Mumbai"/>
+
+        <label class="ai-label">Any special wishes? <span style="opacity:.4">(optional)</span></label>
+        <textarea class="ai-input" id="aiWish" rows="2" placeholder="e.g. honeymoon, travelling with kids, wheelchair access..."></textarea>
+
+        <button class="btn-ai" id="aiBtn" onclick="recommend()">
+          <span>✦</span> Generate My Recommendations
+        </button>
+      </div>
+
+      <!-- RESULTS -->
+      <div id="resultsPanel">
+        <div class="ai-placeholder">
+          <div class="ai-orb"></div>
+          <p>Select your interests and let our AI craft personalized destination recommendations just for you.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="../js/shared.js"></script>
+<script>
+  const interests = new Set();
+  function toggleChip(el, val) { el.classList.toggle('on'); interests.has(val)?interests.delete(val):interests.add(val); }
+
+  const imgs = {
+    bali:'https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=600&q=80',
+    santorini:'https://images.unsplash.com/photo-1533105079780-92b9be482077?w=600&q=80',
+    kyoto:'https://images.unsplash.com/photo-1478436127897-769e1b3f0f36?w=600&q=80',
+    japan:'https://images.unsplash.com/photo-1468736353954-1c2b08a04709?w=600&q=80',
+    patagonia:'https://images.unsplash.com/photo-1501854140801-50d01698950b?w=600&q=80',
+    maldives:'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80',
+    peru:'https://images.unsplash.com/photo-1587595431973-160d0d94add1?w=600&q=80',
+    iceland:'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=600&q=80',
+    kenya:'https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?w=600&q=80',
+    thailand:'https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=600&q=80',
+    greece:'https://images.unsplash.com/photo-1530521954074-e64f6810b32d?w=600&q=80',
+    italy:'https://images.unsplash.com/photo-1530521954074-e64f6810b32d?w=600&q=80',
+    default:'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=600&q=80'
+  };
+  function getImg(r){ const k=(r.imageKeyword||r.destination||'').toLowerCase(); for(const[key,url] of Object.entries(imgs)){ if(k.includes(key)) return url; } return imgs.default; }
+
+  async function recommend(){
+    if(!interests.size){ showToast('Please select at least one interest ✦'); return; }
+    const btn=document.getElementById('aiBtn');
+    const panel=document.getElementById('resultsPanel');
+    btn.disabled=true; btn.textContent='Generating...';
+    panel.innerHTML=`<div class="loading-text"><div class="spinner"></div>Crafting your personalized journey...</div>`;
+
+    const bMap={budget:'under $1,000',mid:'$1,000–$3,000',luxury:'$3,000–$7,000',ultra:'over $7,000'};
+    const dMap={weekend:'2–3 days',short:'4–7 days',medium:'1–2 weeks',long:'2–4 weeks'};
+    const budget=document.getElementById('aiBudget').value;
+    const dur=document.getElementById('aiDur').value;
+    const from=document.getElementById('aiFrom').value.trim();
+    const wish=document.getElementById('aiWish').value.trim();
+
+    const prompt=`You are an expert luxury travel consultant for DreamRoute.
+Traveler preferences:
+- Interests: ${[...interests].join(', ')}
+- Budget: ${bMap[budget]}
+- Duration: ${dMap[dur]}
+- Departing from: ${from||'Not specified'}
+- Special wishes: ${wish||'None'}
+
+Recommend exactly 4 destinations. Reply ONLY with valid JSON, no markdown:
+{"recommendations":[{"destination":"City, Country","why":"One sentence why this matches them","description":"Two sentences about this destination","bestFor":"Short label","estimatedCost":"e.g. $1,200–$1,800","duration":"e.g. 7–10 days","imageKeyword":"keyword","topActivity":"Single best activity","travelTip":"One insider tip"}]}`;
+
+    try {
+      const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
+      if(!res.ok) throw new Error();
+      const data=await res.json();
+      const txt=data.content.map(b=>b.text||'').join('');
+      const parsed=JSON.parse(txt.replace(/```json|```/g,'').trim());
+      renderResults(parsed.recommendations);
+    } catch {
+      // Fallback
+      const pool=WL.destinations.filter(d=>d.types.some(t=>[...interests].includes(t)));
+      const recs=(pool.length>=4?pool:[...pool,...WL.destinations]).slice(0,4).map(d=>({destination:d.name,why:`Perfect match for your ${[...interests][0]} travel preferences.`,description:d.desc+' A destination that rewards the curious traveler.',bestFor:d.tag,estimatedCost:`$${d.price.toLocaleString()}+`,duration:'7–10 days',imageKeyword:d.name.split(',')[0].toLowerCase(),topActivity:d.highlights[0],travelTip:`Best visited during ${d.best} for optimal weather.`}));
+      renderResults(recs);
+    } finally {
+      btn.disabled=false; btn.innerHTML='<span>✦</span> Generate Again';
+    }
+  }
+
+  function renderResults(recs){
+    document.getElementById('resultsPanel').innerHTML=`
+      <div class="ai-header-tag">✦ AI Recommendations for: ${[...interests].join(', ')}</div>
+      ${recs.map((r,i)=>`
+      <div class="rec-card" style="animation-delay:${i*.1}s">
+        <img class="rec-img" src="${getImg(r)}" alt="${r.destination}" loading="lazy"/>
+        <div class="rec-body">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem">
+            <h4>${r.destination}</h4>
+            <span style="font-size:.72rem;background:rgba(201,169,110,.15);color:var(--gold);padding:.2rem .6rem;border-radius:20px;white-space:nowrap">${r.bestFor}</span>
+          </div>
+          <p class="rec-why">✦ ${r.why}</p>
+          <p class="rec-desc">${r.description}</p>
+          <div class="rec-stats">
+            <div class="rec-stat"><span>Est. Cost</span><strong>${r.estimatedCost}</strong></div>
+            <div class="rec-stat"><span>Duration</span><strong>${r.duration}</strong></div>
+          </div>
+          <div class="rec-tip">💡 ${r.travelTip}</div>
+          <div class="rec-footer">
+            <span style="color:rgba(255,255,255,.5);font-size:.82rem">🏆 ${r.topActivity}</span>
+            <a href="booking.html" class="btn btn-gold" style="padding:.5rem 1.1rem;font-size:.82rem">Book Now</a>
+          </div>
+        </div>
+      </div>`).join('')}`;
+  }
+</script>
+<script src="../js/api.js"></script>
+<script>
+async function getAIRecommendations() {
+    // Change IDs to match your form fields
+    const budget   = parseFloat(document.getElementById('budget').value);
+    const interest = document.getElementById('interest').value;
+    const duration = parseInt(document.getElementById('duration').value);
+
+    if (!budget || !duration) {
+        alert('Please enter budget and number of days!');
+        return;
+    }
+
+    // Show loading
+    const resultsDiv = document.getElementById('aiResults');
+    resultsDiv.innerHTML = '<p>🤖 AI is thinking...</p>';
+
+    const result = await apiGetRecommendations(budget, interest, duration);
+
+    if (!result.success) {
+        resultsDiv.innerHTML = '<p style="color:red">❌ ' + result.error + '</p>';
+        return;
+    }
+
+    const recs = result.data.recommendations;
+
+    if (!recs.length) {
+        resultsDiv.innerHTML = '<p>No matches found. Try a higher budget!</p>';
+        return;
+    }
+
+    const medals = ['🥇', '🥈', '🥉'];
+    resultsDiv.innerHTML = recs.map((dest, i) => `
+        <div class="ai-card">
+            <img src="${dest.image_url}" alt="${dest.destination_name}"
+                 onerror="this.src='https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=600'"/>
+            <div>
+                <h3>${medals[i]} ${dest.destination_name}, ${dest.country}</h3>
+                <p>${dest.reason}</p>
+                <p><strong>
+                    ₹${Number(dest.price_inr).toLocaleString('en-IN')}
+                    / $${dest.price_usd}
+                </strong></p>
+                <p>📅 ${dest.duration_days} days · Best: ${dest.best_time}</p>
+                <a href="booking.html" class="btn">Book This Trip</a>
+            </div>
+        </div>
+    `).join('');
+}
+</script>
+<script src="/js/api.js"></script>
+<script src="/js/shared.js"></script>
+</body>
+</html>

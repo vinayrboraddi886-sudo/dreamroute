@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Tour Packages — DreamRoute</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <style>
+    .filter-bar{display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;margin-bottom:2.5rem;padding:1.5rem;background:white;border-radius:var(--radius);box-shadow:var(--shadow)}
+    .filter-group{display:flex;flex-direction:column;gap:.4rem}
+    .filter-group label{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted)}
+    .filter-select{background:white;border:1.5px solid var(--border);border-radius:8px;padding:.55rem 1rem;font-family:'DM Sans',sans-serif;font-size:.88rem;color:var(--text);cursor:pointer;outline:none;transition:border-color .2s}
+    .filter-select:focus{border-color:var(--gold)}
+    .type-btns{display:flex;gap:.5rem;flex-wrap:wrap}
+    .type-btn{background:white;border:1.5px solid var(--border);padding:.45rem 1rem;border-radius:30px;font-family:'DM Sans',sans-serif;font-size:.82rem;cursor:pointer;transition:var(--transition)}
+    .type-btn:hover,.type-btn.active{background:var(--gold);border-color:var(--gold);color:var(--dark);font-weight:600}
+    .results-count{margin-left:auto;font-size:.85rem;color:var(--text-muted)}
+    .pkg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+    .pkg-card{background:white;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);transition:var(--transition);cursor:pointer}
+    .pkg-card:hover{transform:translateY(-6px);box-shadow:0 24px 70px rgba(26,18,9,.14)}
+    .pkg-card.hidden{display:none}
+    .pkg-img-wrap{position:relative;overflow:hidden}
+    .pkg-img-wrap img{width:100%;height:220px;object-fit:cover;transition:transform .5s;display:block}
+    .pkg-card:hover .pkg-img-wrap img{transform:scale(1.06)}
+    .pkg-badge{position:absolute;top:1rem;left:1rem;background:var(--gold);color:var(--dark);font-size:.7rem;font-weight:700;padding:.25rem .7rem;border-radius:20px;text-transform:uppercase;letter-spacing:.07em}
+    .pkg-flag{position:absolute;top:1rem;right:1rem;font-size:1.5rem;background:rgba(0,0,0,.35);border-radius:8px;padding:.2rem .4rem}
+    .pkg-body{padding:1.5rem}
+    .pkg-body h3{font-size:1.2rem;margin-bottom:.4rem}
+    .pkg-meta{display:flex;gap:1rem;font-size:.8rem;color:var(--text-muted);margin-bottom:.75rem}
+    .pkg-desc{font-size:.87rem;color:var(--text-muted);line-height:1.6;margin-bottom:1rem}
+    .pkg-acts{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1.1rem}
+    .act-chip{background:#f8f5f0;color:var(--text-muted);font-size:.75rem;padding:.2rem .6rem;border-radius:20px}
+    .pkg-footer{display:flex;justify-content:space-between;align-items:center;padding-top:1rem;border-top:1px solid var(--border)}
+    .pkg-price strong{font-size:1.5rem;font-family:'Cormorant Garamond',serif;color:var(--gold-dark)}
+    .pkg-price small{font-size:.75rem;color:var(--text-muted);display:block}
+    .no-results{text-align:center;padding:4rem 0;color:var(--text-muted);grid-column:1/-1}
+    /* Modal */
+    .modal-2col{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+    .includes-list{list-style:none}
+    .includes-list li{padding:.4rem 0;font-size:.88rem;border-bottom:1px solid #f5f2ec;color:var(--text-muted)}
+    .includes-list li::before{content:"✓ ";color:var(--gold-dark);font-weight:700}
+    @media(max-width:960px){.pkg-grid{grid-template-columns:repeat(2,1fr)}.modal-2col{grid-template-columns:1fr}}
+    @media(max-width:580px){.pkg-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="../index.html" class="nav-logo">DreamRoute</a>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="destinations.html">Destinations</a></li>
+      <li><a href="packages.html" class="active">Packages</a></li>
+      <li><a href="ai-planner.html">AI Planner</a></li>
+      <li><a href="booking.html">Book Now</a></li>
+      <li><a href="reviews.html">Reviews</a></li>
+    </ul>
+    <div class="nav-actions"><a href="booking.html" class="btn btn-gold">Book Now</a></div>
+    <button class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <div class="page-hero-bg" style="background-image:url('https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=1600&q=80')"></div>
+  <div class="page-hero-overlay"></div>
+  <div class="page-hero-content">
+    <p class="section-tag">Curated Experiences</p>
+    <h1>Tour Packages</h1>
+    <p>Every package crafted for unforgettable memories</p>
+  </div>
+</div>
+
+<section class="section" style="background:#faf7f2">
+  <div class="container">
+    <div class="filter-bar">
+      <div class="filter-group">
+        <label>Destination</label>
+        <div class="type-btns">
+          <button class="type-btn active" onclick="setType('all',this)">All</button>
+          <button class="type-btn" onclick="setType('paris',this)">🇫🇷 Paris</button>
+          <button class="type-btn" onclick="setType('dubai',this)">🇦🇪 Dubai</button>
+          <button class="type-btn" onclick="setType('goa',this)">🇮🇳 Goa</button>
+          <button class="type-btn" onclick="setType('tokyo',this)">🇯🇵 Tokyo</button>
+          <button class="type-btn" onclick="setType('rome',this)">🇮🇹 Rome</button>
+        </div>
+      </div>
+      <div class="filter-group">
+        <label>Budget</label>
+        <select class="filter-select" onchange="setBudget(this.value)">
+          <option value="all">Any Budget</option>
+          <option value="budget">Under $1,000</option>
+          <option value="mid">$1,000–$2,000</option>
+          <option value="luxury">$2,000–$4,000</option>
+          <option value="ultra">$4,000+</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Duration</label>
+        <select class="filter-select" onchange="setDur(this.value)">
+          <option value="all">Any Duration</option>
+          <option value="short">1–5 Days</option>
+          <option value="medium">6–9 Days</option>
+          <option value="long">10+ Days</option>
+        </select>
+      </div>
+      <div class="results-count" id="resultsCount">10 packages found</div>
+    </div>
+    <div class="pkg-grid" id="pkgGrid"></div>
+  </div>
+</section>
+
+<!-- PACKAGE DETAIL MODAL -->
+<div class="modal-overlay" id="pkgModal" onclick="closeModalOutside(event,'pkgModal')">
+  <div class="modal" style="width:min(780px,100%)">
+    <button class="modal-close" onclick="closeModal('pkgModal')">✕</button>
+    <div id="pkgModalContent"></div>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand"><div class="footer-logo">DreamRoute</div><p>AI-powered travel for the curious soul.</p></div>
+      <div class="footer-col"><h5>Explore</h5><a href="destinations.html">Destinations</a><a href="packages.html">Packages</a><a href="ai-planner.html">AI Planner</a></div>
+      <div class="footer-col"><h5>Company</h5><a href="#">About</a><a href="#">Careers</a></div>
+      <div class="footer-col"><h5>Support</h5><a href="#">Help Center</a><a href="#">Privacy</a></div>
+    </div>
+    <div class="footer-bottom"><p>© 2026 DreamRoute</p></div>
+  </div>
+</footer>
+
+<script src="../js/shared.js"></script>
+<script>
+/* ── NEW PACKAGES — Paris, Dubai, Goa, Tokyo, Rome ── */
+const PACKAGES = [
+  /* ── PARIS ── */
+  { id:1, dest:'paris', flag:'🇫🇷', badge:'Best Seller', name:'Paris Romance Escape',
+    days:5, price:1299, type:'cultural',
+    img:'https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=700&q=85',
+    desc:'Stroll the Champs-Élysées, climb the Eiffel Tower at sunset, and dine in candlelit bistros in this 5-day romantic Parisian getaway.',
+    activities:['Eiffel Tower','Louvre Museum','Seine River Cruise','Montmartre Walk','Gourmet Dinner'],
+    includes:'Return flights · 4-star hotel · Daily breakfast · Guided city tour · Louvre skip-the-line tickets · Seine dinner cruise' },
+  { id:2, dest:'paris', flag:'🇫🇷', badge:'Cultural', name:'Paris Art & History Tour',
+    days:7, price:1699, type:'cultural',
+    img:'https://images.unsplash.com/photo-1565099824688-e93eb20fe622?w=700&q=85',
+    desc:'An immersive week exploring the Louvre, Musée d\'Orsay, Versailles Palace, and hidden Montmartre galleries with an expert art historian guide.',
+    activities:['Louvre Museum','Musée d\'Orsay','Palace of Versailles','Montmartre','Notre-Dame'],
+    includes:'Return flights · Boutique hotel · Breakfast daily · Expert art guide · All museum entries · Versailles day trip' },
+
+  /* ── DUBAI ── */
+  { id:3, dest:'dubai', flag:'🇦🇪', badge:'Luxury', name:'Dubai Luxury Experience',
+    days:6, price:2199, type:'luxury',
+    img:'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=700&q=85',
+    desc:'Experience Dubai at its most spectacular — Burj Khalifa observation deck, Palm Jumeirah beach clubs, and a private desert safari under the stars.',
+    activities:['Burj Khalifa','Desert Safari','Palm Jumeirah','Dubai Mall','Dhow Cruise'],
+    includes:'Return flights · 5-star hotel · Daily breakfast · Burj Khalifa tickets · Desert safari · Dhow dinner cruise' },
+  { id:4, dest:'dubai', flag:'🇦🇪', badge:'Adventure', name:'Dubai Desert & City Adventure',
+    days:4, price:1599, type:'adventure',
+    img:'https://images.unsplash.com/photo-1451337516015-6b6e9a44a8a3?w=700&q=85',
+    desc:'Thrill-seekers\' paradise — dune bashing, sandboarding, hot air balloon over the desert at dawn, plus a full city exploration day.',
+    activities:['Dune Bashing','Sandboarding','Hot Air Balloon','Dubai Creek','Gold Souk'],
+    includes:'Return flights · 4-star hotel · Breakfasts · Desert safari · Hot air balloon · City tour' },
+
+  /* ── GOA ── */
+  { id:5, dest:'goa', flag:'🇮🇳', badge:'Best Value', name:'Goa Beach Bliss Package',
+    days:5, price:499, type:'beach',
+    img:'https://images.unsplash.com/photo-1614082242765-7c98ca0f3df3?w=700&q=85',
+    desc:'Sink your toes into Goa\'s golden sands — beach hopping from Baga to Calangute, fresh seafood feasts, water sports, and vibrant evening beach parties.',
+    activities:['Baga Beach','Calangute Beach','Water Sports','Beach Shacks','Nightlife'],
+    includes:'Return flights · Beach resort · Daily breakfast · Water sports pass · Sunset cruise · Guided beach tour' },
+  { id:6, dest:'goa', flag:'🇮🇳', badge:'Heritage', name:'Goa Heritage & Beach Tour',
+    days:7, price:799, type:'cultural',
+    img:'https://images.unsplash.com/photo-1590077428593-a55bb07c4665?w=700&q=85',
+    desc:'Discover colonial Old Goa\'s UNESCO churches by day and Anjuna\'s legendary beach parties by night — the perfect blend of history and tropical relaxation.',
+    activities:['Old Goa Churches','Anjuna Beach','Flea Market','Spice Plantation','Dudhsagar Falls'],
+    includes:'Return flights · Heritage hotel · Breakfast & dinner · Old Goa guided tour · Spice farm visit · Waterfall trek' },
+
+  /* ── TOKYO ── */
+  { id:7, dest:'tokyo', flag:'🇯🇵', badge:'Trending', name:'Tokyo Culture & Food Tour',
+    days:8, price:1899, type:'cultural',
+    img:'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=700&q=85',
+    desc:'Dive deep into Tokyo\'s extraordinary contrasts — ancient Senso-ji at dawn, Shibuya crossing at rush hour, ramen masterclasses, and Akihabara\'s electric culture.',
+    activities:['Senso-ji Temple','Shibuya Crossing','Ramen Class','Akihabara','Shinjuku'],
+    includes:'Return flights · 4-star hotel · Daily breakfast · 7-day metro pass · Ramen cooking class · Temple tour' },
+  { id:8, dest:'tokyo', flag:'🇯🇵', badge:'Premium', name:'Tokyo Extended Explorer',
+    days:12, price:2699, type:'cultural',
+    img:'https://images.unsplash.com/photo-1478436127897-769e1b3f0f36?w=700&q=85',
+    desc:'The ultimate Japan experience — Tokyo\'s neon highlights, a day trip to Mount Fuji, Kyoto\'s bamboo groves, and a bullet train journey back.',
+    activities:['Mount Fuji','Senso-ji','Kyoto Day Trip','Tea Ceremony','Bullet Train'],
+    includes:'Return flights · Luxury hotels · Breakfasts · Bullet train pass · Fuji day trip · Tea ceremony · All guides' },
+
+  /* ── ROME ── */
+  { id:9, dest:'rome', flag:'🇮🇹', badge:'Classic', name:'Rome Eternal City Tour',
+    days:5, price:1099, type:'cultural',
+    img:'https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=700&q=85',
+    desc:'Walk through 2,000 years of history — the Colosseum at golden hour, the Sistine Chapel, a coin toss at Trevi Fountain, and authentic Roman pasta making.',
+    activities:['Colosseum','Vatican & Sistine Chapel','Trevi Fountain','Pantheon','Pasta Class'],
+    includes:'Return flights · Central hotel · Daily breakfast · Colosseum skip-the-line · Vatican tour · Pasta cooking class' },
+  { id:10, dest:'rome', flag:'🇮🇹', badge:'Luxury', name:'Rome & Amalfi Luxury Escape',
+    days:10, price:3499, type:'luxury',
+    img:'https://images.unsplash.com/photo-1530521954074-e64f6810b32d?w=700&q=85',
+    desc:'Begin in Rome\'s ancient grandeur, then wind south to the Amalfi Coast — clifftop villages, private boat tours, and Michelin-starred dining overlooking the sea.',
+    activities:['Colosseum & Forum','Vatican City','Amalfi Coast','Positano','Private Boat Tour'],
+    includes:'Return flights · 5-star hotels · Breakfast & dinner · Private guides · Amalfi boat tour · All museum entries' },
+];
+
+let fType='all', fBudget='all', fDur='all';
+
+function setType(v,btn){
+  fType=v;
+  document.querySelectorAll('.type-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  applyFilters();
+}
+function setBudget(v){ fBudget=v; applyFilters(); }
+function setDur(v){ fDur=v; applyFilters(); }
+
+function applyFilters(){
+  let visible=0;
+  PACKAGES.forEach(p=>{
+    const card=document.getElementById('pkg-'+p.id);
+    let show=true;
+    if(fType!=='all' && p.dest!==fType) show=false;
+    const bOk={all:true,budget:p.price<1000,mid:p.price>=1000&&p.price<=2000,luxury:p.price>2000&&p.price<=4000,ultra:p.price>4000};
+    if(!bOk[fBudget]) show=false;
+    const dOk={all:true,short:p.days<=5,medium:p.days>=6&&p.days<=9,long:p.days>=10};
+    if(!dOk[fDur]) show=false;
+    card.classList.toggle('hidden',!show);
+    if(show) visible++;
+  });
+  document.getElementById('resultsCount').textContent=`${visible} package${visible!==1?'s':''} found`;
+}
+
+function openPkg(id){
+  const p=PACKAGES.find(x=>x.id===id);
+  document.getElementById('pkgModalContent').innerHTML=`
+    <div class="modal-2col">
+      <div>
+        <img src="${p.img}" alt="${p.name}" style="width:100%;border-radius:12px;margin-bottom:1rem;height:220px;object-fit:cover"/>
+        <div class="pkg-acts">${p.activities.map(a=>`<span class="act-chip">${a}</span>`).join('')}</div>
+      </div>
+      <div>
+        <span class="section-tag">${p.flag} ${p.dest.charAt(0).toUpperCase()+p.dest.slice(1)} · ${p.badge}</span>
+        <h2 style="font-size:1.7rem;margin:.4rem 0 .75rem">${p.name}</h2>
+        <p style="color:var(--text-muted);margin-bottom:1.25rem;font-size:.9rem;line-height:1.7">${p.desc}</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1.25rem">
+          <div style="background:#f8f5f0;padding:.9rem;border-radius:10px;text-align:center">
+            <div style="font-size:1.5rem;font-family:'Cormorant Garamond',serif;font-weight:700;color:var(--gold-dark)">$${p.price.toLocaleString()}</div>
+            <div style="font-size:.75rem;color:var(--text-muted)">per person</div>
+          </div>
+          <div style="background:#f8f5f0;padding:.9rem;border-radius:10px;text-align:center">
+            <div style="font-size:1.5rem;font-family:'Cormorant Garamond',serif;font-weight:700">${p.days} Days</div>
+            <div style="font-size:.75rem;color:var(--text-muted)">duration</div>
+          </div>
+        </div>
+        <p style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted);margin-bottom:.5rem">Package Includes</p>
+        <ul class="includes-list">${p.includes.split('·').map(i=>`<li>${i.trim()}</li>`).join('')}</ul>
+        <a href="booking.html" class="btn btn-primary btn-full" style="margin-top:1.25rem">Book This Package</a>
+      </div>
+    </div>`;
+  openModal('pkgModal');
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  const grid=document.getElementById('pkgGrid');
+  grid.innerHTML=PACKAGES.map((p,i)=>`
+    <div class="pkg-card fade-up" id="pkg-${p.id}" style="transition-delay:${i*.07}s" onclick="openPkg(${p.id})">
+      <div class="pkg-img-wrap">
+        <img src="${p.img}" alt="${p.name}" loading="lazy"
+             onerror="this.src='https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=700&q=70'"/>
+        <span class="pkg-badge">${p.badge}</span>
+        <span class="pkg-flag">${p.flag}</span>
+      </div>
+      <div class="pkg-body">
+        <h3>${p.name}</h3>
+        <div class="pkg-meta"><span>⏱ ${p.days} Days</span><span>·</span><span>${p.dest.charAt(0).toUpperCase()+p.dest.slice(1)}</span><span>·</span><span>${p.type.charAt(0).toUpperCase()+p.type.slice(1)}</span></div>
+        <p class="pkg-desc">${p.desc.slice(0,110)}...</p>
+        <div class="pkg-acts">${p.activities.slice(0,4).map(a=>`<span class="act-chip">${a}</span>`).join('')}</div>
+        <div class="pkg-footer">
+          <div class="pkg-price"><strong>$${p.price.toLocaleString()}</strong><small>per person</small></div>
+          <button class="btn btn-gold" style="padding:.55rem 1.1rem;font-size:.82rem">View Details</button>
+        </div>
+      </div>
+    </div>`).join('');
+  document.querySelectorAll('.fade-up').forEach(el=>observer.observe(el));
+  applyFilters();
+});
+</script>
+<script src="../js/api.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async function() {
+
+    const result = await apiGetPackages();
+
+    if (!result.success) {
+        console.log('Error:', result.error);
+        return;
+    }
+
+    const packages = result.data;
+    console.log('Packages loaded:', packages.length);
+
+    // Change 'pkgGrid' to match your actual div id
+    const grid = document.getElementById('pkgGrid');
+    if (!grid) return;
+
+    grid.innerHTML = packages.map(pkg => `
+        <div class="pkg-card">
+            <img src="${pkg.image_url}"
+                 alt="${pkg.package_name}"
+                 onerror="this.src='https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=600'"/>
+            <div class="pkg-info">
+                <h3>${pkg.package_name}</h3>
+                <p>📍 ${pkg.destination_name}</p>
+                <p>⏱ ${pkg.duration_days} Days</p>
+                <p>✓ ${pkg.includes}</p>
+                <div class="pkg-price">
+                    <strong>₹${Number(pkg.price_inr).toLocaleString('en-IN')}</strong>
+                    <span>/ $${pkg.price_usd}</span>
+                </div>
+                <a href="booking.html" class="btn">Book Now</a>
+            </div>
+        </div>
+    `).join('');
+});
+</script>
+<script src="/js/api.js"></script>
+<script src="/js/shared.js"></script>
+</body>
+</html>
